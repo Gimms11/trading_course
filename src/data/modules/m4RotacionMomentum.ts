@@ -1,0 +1,273 @@
+import type { CourseModule } from '../../types/course';
+
+export const m4RotacionMomentum: CourseModule = {
+  id: 'm4',
+  numberLabel: 'Módulo 4',
+  shortTitle: 'Rotación Dual Momentum',
+  title: 'Estrategia insignia: Rotación Dual Momentum con Control de Volatilidad',
+  subtitle:
+    'Construcción completa sobre SPY, QQQ, EFA, TLT y GLD con refugio defensivo en SHY, filtro SMA 200 y ponderación por volatilidad inversa.',
+  readingMinutes: 15,
+  notebook: '04_rotacion_momentum.ipynb',
+  objectives: [
+    'Entender la evidencia empírica y conductual detrás del momentum (Jegadeesh & Titman, Antonacci y Faber).',
+    'Combinar momentum relativo, momentum absoluto frente a `SHY` y filtro de tendencia `SMA 200` (o proxy mensual de 10 meses).',
+    'Dimensionar posiciones con volatilidad inversa para equilibrar la contribución al riesgo de cada ETF.',
+    'Implementar el backtest mensual completo con `.shift(1)` estricto y compararlo frente a Buy & Hold `SPY`.',
+  ],
+  sections: [
+    {
+      id: 'm4-s1',
+      number: '4.1',
+      title: 'Fundamento económico y conductual del momentum',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'El [[term:momentum]] es una de las anomalías empíricas más documentadas en finanzas modernas (Jegadeesh y Titman, 1993). Consiste en que los activos con mayor fortaleza relativa en los últimos **3 a 12 meses** suelen mantener inercia en el corto y mediano plazo.',
+        },
+        {
+          type: 'bullets',
+          items: [
+            '**Subreacción inicial**: los inversores y comités institucionales actualizan lentamente sus carteras ante nueva información macroeconómica o de resultados.',
+            '**Flujos de capital persistentes**: fondos indexados, fondos de pensiones y asignadores tácticos tardan meses en rotar desde sectores rezagados hacia clases de activos líderes.',
+            '**Ventaja de operar a nivel de clase de activo**: al aplicar [[term:dual-momentum|Dual Momentum]] sobre ETFs amplios (`SPY`, `QQQ`, `EFA`, `TLT`, `GLD`), capturamos grandes ciclos macroeconómicos con bajo [[term:turnover]] y mínimo riesgo específico.',
+          ],
+        },
+        {
+          type: 'myth-vs-reality',
+          myth: 'El momentum consiste en comprar cualquier cosa que acaba de subir ayer e intentar adivinar el máximo exacto.',
+          reality:
+            'El momentum cuantitativo sistemático mide tendencias intermedias (3–12 meses), opera con reglas fijas de [[term:rebalanceo]] mensual y no intenta adivinar techos: reacciona con disciplina cuando el liderazgo cambia o se rompe la tendencia.',
+        },
+      ],
+    },
+    {
+      id: 'm4-s2',
+      number: '4.2',
+      title: 'Reglas exactas del universo y de la estrategia',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Nuestra estrategia insignia combina tres capas complementarias inspiradas en Gary Antonacci (*Dual Momentum*) y Meb Faber (*Tactical Asset Allocation*):',
+        },
+        {
+          type: 'table',
+          caption: 'Especificación completa de Rotación Dual Momentum con Control de Volatilidad',
+          headers: ['Componente', 'Regla matemática', 'Propósito'],
+          rows: [
+            [
+              'Universo riesgoso (5 ETFs)',
+              '`SPY`, `QQQ`, `EFA`, `TLT`, `GLD`',
+              'Cubre acciones EE. UU., tecnología, desarrollados internacionales, bonos largos y oro.',
+            ],
+            [
+              'Activo defensivo (refugio)',
+              '`SHY` (bonos del Tesoro 1–3 años)',
+              'Estacionamiento de bajo riesgo cuando el entorno macro es desfavorable.',
+            ],
+            [
+              '1. Momentum relativo',
+              'Calcular [[math:M_i^{(L)} = \\frac{P_{i,t}}{P_{i,t-L}} - 1]] y elegir los **Top 2** activos.',
+              'Concentrar capital en las dos tendencias más fuertes del momento.',
+            ],
+            [
+              '2. Momentum absoluto',
+              'Exigir [[math:M_i^{(L)} > M_{\\text{SHY}}^{(L)}]]',
+              'Evitar comprar activos que solo "caen menos" que sus pares durante un mercado bajista.',
+            ],
+            [
+              '3. Filtro de tendencia',
+              'Exigir [[math:P_{i,t} > \\text{SMA}_{200,i,t}]] (o 10 meses en datos mensuales).',
+              'Reducción adicional de drawdowns profundos; si no cumple, esa mitad pasa a `SHY`.',
+            ],
+            [
+              '4. Control de volatilidad',
+              'Ponderación por [[term:volatilidad-inversa|volatilidad inversa]] usando ventana de 60 días (o 3 meses).',
+              'Dar menos peso al activo más turbulento (ej. `QQQ`) para suavizar la curva de capital.',
+            ],
+          ],
+        },
+        {
+          type: 'formula',
+          latex: 'w_i = \\frac{1 / \\sigma_i}{\\sum_{j \\in \\text{seleccionados}} 1 / \\sigma_j}',
+          label: 'Asignación por [[term:volatilidad-inversa|volatilidad inversa]]',
+          explanation:
+            'Si los 2 ETFs seleccionados pasan ambos filtros, pero `QQQ` tiene volatilidad de 24% y `TLT` de 12%, el modelo asigna el doble de capital a `TLT` (66.7%) que a `QQQ` (33.3%), equilibrando su riesgo.',
+        },
+      ],
+    },
+    {
+      id: 'm4-s3',
+      number: '4.3',
+      title: 'Implementación vectorizada mensual con .shift(1) estricto',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Al trabajar con cierres de fin de mes (`resample("ME").last()`), cada señal se calcula con los datos disponibles hasta el último día hábil del mes `t` y se aplica exclusivamente al retorno del mes siguiente `t + 1` mediante `.shift(1)`.',
+        },
+        {
+          type: 'colab',
+          title: 'Motor completo de Rotación Dual Momentum + Volatilidad Inversa',
+          notebook: '04_rotacion_momentum.ipynb',
+          formula: 'r_{p, t} = \\sum_i w_{i, t-1} r_{i, t} - c \\cdot \\frac{1}{2}\\sum_i |w_{i, t-1} - w_{i, t-2}|',
+          theory:
+            'Cada fila de `pesos_objetivo` se desplaza una posición (`shift(1)`) antes de multiplicarse por los retornos mensuales futuros.',
+          code: `import numpy as np
+import pandas as pd
+
+RISKY = ["SPY", "QQQ", "EFA", "TLT", "GLD"]
+DEFENSIVE = "SHY"
+
+def backtest_dual_momentum(
+    precios_diarios: pd.DataFrame,
+    lookback_meses: int = 6,
+    top_n: int = 2,
+    vol_dias: int = 60,
+    costo_bps: float = 5.0,
+) -> pd.DataFrame:
+    # Cierres mensuales y retornos
+    m_precios = precios_diarios.resample("ME").last()
+    m_ret = m_precios.pct_change().fillna(0.0)
+
+    # Indicadores observables únicamente al cierre del mes t
+    mom = m_precios.pct_change(lookback_meses)
+    sma_200 = precios_diarios.rolling(200).mean().resample("ME").last()
+    vol_60d = (
+        precios_diarios.pct_change()
+        .rolling(vol_dias)
+        .std(ddof=1)
+        .resample("ME")
+        .last()
+        * np.sqrt(252)
+    )
+
+    pesos = pd.DataFrame(0.0, index=m_precios.index, columns=RISKY + [DEFENSIVE])
+
+    for dt in m_precios.index:
+        scores = mom.loc[dt, RISKY].dropna()
+        shy_mom = mom.loc[dt, DEFENSIVE]
+        if len(scores) < top_n or pd.isna(shy_mom):
+            pesos.loc[dt, DEFENSIVE] = 1.0
+            continue
+
+        top_candidates = scores.nlargest(top_n).index.tolist()
+        elegidos = [
+            t for t in top_candidates
+            if (scores[t] > shy_mom) and (m_precios.loc[dt, t] > sma_200.loc[dt, t])
+        ]
+
+        # Cada slot rechazado se refugia automáticamente en SHY
+        peso_slot = 1.0 / top_n
+        if not elegidos:
+            pesos.loc[dt, DEFENSIVE] = 1.0
+            continue
+
+        frac_riesgo = len(elegidos) * peso_slot
+        inv_vol = (1.0 / vol_60d.loc[dt, elegidos]).replace([np.inf, -np.inf], np.nan).dropna()
+        if inv_vol.empty or inv_vol.sum() == 0:
+            pesos.loc[dt, DEFENSIVE] = 1.0
+            continue
+
+        w_norm = (inv_vol / inv_vol.sum()) * frac_riesgo
+        pesos.loc[dt, w_norm.index] = w_norm
+        pesos.loc[dt, DEFENSIVE] = 1.0 - frac_riesgo
+
+    # REGLA ANTI-FUTURO: los pesos decididos en cierre t operan en el mes t+1
+    pesos_activos = pesos.shift(1).fillna(0.0)
+    turnover = 0.5 * pesos_activos.diff().abs().sum(axis=1).fillna(0.0)
+    ret_bruto = (pesos_activos * m_ret).sum(axis=1)
+    ret_neto = ret_bruto - turnover * (costo_bps / 10_000.0)
+
+    return pd.DataFrame({
+        "ret_neto": ret_neto,
+        "equity_estrategia": (1 + ret_neto).cumprod(),
+        "equity_spy": (1 + m_ret["SPY"]).cumprod(),
+        "turnover": turnover,
+    })`,
+          caption:
+            'El código separa explícitamente `pesos` (calculados al cierre `t`) de `pesos_activos` (`pesos.shift(1)`), garantizando cero look-ahead bias.',
+        },
+        {
+          type: 'callout',
+          variant: 'warning',
+          title: 'Por qué esta estrategia NO supera a Buy & Hold SPY todos los años',
+          text: 'En mercados alcistas rápidos e ininterrumpidos (como 2013 o 2019), mantener parte del capital en `TLT`, `GLD` o `SHY` puede quedar rezagado frente a `SPY` puro. Su objetivo no es maximizar el retorno bruto en euforias, sino **proteger el capital en mercados bajistas severos** y mejorar el Sharpe y el drawdown.',
+        },
+      ],
+    },
+  ],
+  lab: {
+    id: 'm4-portfolio-explorer',
+    eyebrow: 'Laboratorio interactivo 4',
+    title: 'Explorador de Portafolio',
+    description:
+      'Alterna ventanas de [[term:momentum]] (3m, 6m, 12m), activa el filtro [[term:sma-200|SMA 200]] y la [[term:volatilidad-inversa|volatilidad inversa]] sobre un dataset estilizado precalculado sin look-ahead bias.',
+  },
+  quiz: [
+    {
+      id: 'm4-q1',
+      prompt: 'En el marco de Dual Momentum, ¿cuál es el propósito específico del filtro de momentum absoluto frente a `SHY`?',
+      options: [
+        'Ordenar las acciones estadounidenses por capitalización de mercado.',
+        'Evitar invertir en el "menos malo" de los activos riesgosos cuando todos están en tendencia negativa frente a bonos de corto plazo.',
+        'Aumentar el turnover mensual para capturar más dividendos.',
+        'Eliminar completamente el riesgo cambiario de `EFA`.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'El momentum relativo por sí solo siempre elegiría un activo riesgoso, incluso si todos caen -25%. El momentum absoluto redirige el capital a `SHY` en esos escenarios.',
+    },
+    {
+      id: 'm4-q2',
+      prompt: 'Si los dos activos seleccionados son `QQQ` (volatilidad 28%) y `GLD` (volatilidad 14%), ¿qué hace la ponderación por volatilidad inversa?',
+      options: [
+        'Asigna 100% a `QQQ` porque es el más volátil.',
+        'Asigna exactamente 50% a cada uno sin mirar el riesgo.',
+        'Asigna el doble de peso a `GLD` (≈66.7%) que a `QQQ` (≈33.3%) para equilibrar su contribución al riesgo.',
+        'Vende en corto `QQQ` automáticamente.',
+      ],
+      correctIndex: 2,
+      explanation:
+        'El inverso de la volatilidad (1/14 vs. 1/28) asigna proporcionalmente más capital al activo más estable para evitar que un activo turbulento domine el riesgo del portafolio.',
+    },
+    {
+      id: 'm4-q3',
+      prompt: '¿Qué ocurre en la implementación cuando un activo está en el Top 2 de momentum pero cotiza por debajo de su `SMA 200`?',
+      options: [
+        'Se compra de todas formas con apalancamiento 2x.',
+        'Ese slot se mantiene defensivo en `SHY` hasta que recupere la tendencia alcista.',
+        'Se elimina ese ETF para siempre de la base de datos.',
+        'Se desactiva `.shift(1)` para entrar más rápido.',
+      ],
+      correctIndex: 1,
+      explanation:
+        'El filtro de tendencia actúa como disyuntor defensivo: si el candidato falla la condición `Precio > SMA 200`, su asignación se preserva en `SHY`.',
+    },
+  ],
+  sources: [
+    {
+      title: 'Risk Premia Harvesting Through Dual Momentum',
+      author: 'Gary Antonacci — SSRN',
+      url: 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2042750',
+      note: 'Paper fundacional sobre la combinación de momentum relativo y absoluto.',
+    },
+    {
+      title: 'Returns to Buying Winners and Selling Losers',
+      author: 'Narasimhan Jegadeesh & Sheridan Titman — SSRN / Journal of Finance',
+      url: 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=299107',
+      note: 'Evidencia académica clásica sobre persistencia del momentum transversal.',
+    },
+    {
+      title: 'A Quantitative Approach to Tactical Asset Allocation',
+      author: 'Mebane T. Faber — SSRN',
+      url: 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461',
+      note: 'Base empírica del filtro de media móvil de 10 meses / 200 días sobre clases de activos.',
+    },
+    {
+      title: 'Quantpedia — Encyclopedia of Quantitative Trading Strategies',
+      author: 'Quantpedia',
+      url: 'https://quantpedia.com/',
+      note: 'Referencia académica y variaciones documentadas de rotación de ETFs.',
+    },
+  ],
+};
