@@ -92,6 +92,36 @@ describe('portfolioSeries dataset and anti-look-ahead backtest', () => {
     expect(shockedPoint?.spyEquity).not.toBe(basePoint?.spyEquity);
   });
 
+  it('keeps absolute momentum active even when useTrendFilter is false', () => {
+    const syntheticDataset: MonthlyReturnRow[] = Array.from({ length: 18 }, (_, idx) => ({
+      date: `2020-${String((idx % 12) + 1).padStart(2, '0')}`,
+      returns: {
+        // Every risky asset consistently trails SHY throughout the series.
+        SPY: -0.01,
+        QQQ: -0.02,
+        EFA: -0.015,
+        TLT: -0.005,
+        GLD: -0.01,
+        SHY: 0.005,
+      },
+    }));
+
+    const result = runMomentumBacktest(
+      {
+        lookbackMonths: 6,
+        useTrendFilter: false,
+        sizing: 'equal-weight',
+      },
+      syntheticDataset,
+    );
+
+    expect(result.points.length).toBe(6);
+    expect(result.monthsInCashPct).toBe(100);
+    for (const point of result.points) {
+      expect(point.holdingsLabel).toBe('SHY 100%');
+    }
+  });
+
   it('produces valid metrics and underwater curves for all parameter combinations', () => {
     for (const lookbackMonths of [3, 6, 12] as const) {
       const result = runMomentumBacktest({
@@ -186,12 +216,18 @@ describe('Interactive Quant Labs', () => {
     fireEvent.click(screen.getByRole('button', { name: '12m' }));
     const trendSwitch = screen.getByRole('switch');
     expect(trendSwitch).toHaveAttribute('aria-checked', 'true');
+    const cash12mOn = parseFloat(
+      screen.getByText('% en SHY/efectivo').nextElementSibling?.textContent ?? '0',
+    );
     fireEvent.click(trendSwitch);
     expect(trendSwitch).toHaveAttribute('aria-checked', 'false');
 
-    const cash12mOff = screen.getByText('% en SHY/efectivo').nextElementSibling?.textContent;
-    expect(cash12mOff).toBe('0.0%');
-    expect(cash3m).not.toBe(cash12mOff);
+    const cash12mOffText = screen.getByText('% en SHY/efectivo').nextElementSibling?.textContent;
+    const cash12mOff = parseFloat(cash12mOffText ?? '0');
+    // Absolute momentum vs SHY remains active even when the SMA trend filter is toggled off.
+    expect(cash12mOff).toBeGreaterThan(0);
+    expect(cash12mOff).toBeLessThanOrEqual(cash12mOn);
+    expect(cash3m).not.toBe(cash12mOffText);
   });
 
   it('renders PreFlightChecklistLab with 15 items and updates status badges on toggle', () => {

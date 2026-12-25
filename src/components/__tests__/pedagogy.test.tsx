@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import type { GlossaryEntry, QuizQuestion } from '../../types/course';
+import type { GlossaryEntry, ModuleSection, QuizQuestion } from '../../types/course';
 import { buildColabUrl } from '../../config/repo';
 import { GlossaryProvider, GlossaryTerm } from '../pedagogy/GlossaryTerm';
 import { RichText } from '../pedagogy/RichText';
+import { SectionRenderer } from '../pedagogy/SectionRenderer';
 import { MythVsReality } from '../pedagogy/MythVsReality';
 import { CheckpointQuiz } from '../pedagogy/CheckpointQuiz';
 import { ColabBlock } from '../code/ColabBlock';
@@ -122,6 +123,58 @@ describe('GlossaryTerm', () => {
 
     expect(screen.getByText('Término desconocido')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('portals the popover dialog to document.body and restores focus on close button click', () => {
+    const { container } = render(
+      <GlossaryProvider entries={MOCK_GLOSSARY}>
+        <div className="overflow-hidden">
+          <p>
+            Evalúa el <GlossaryTerm id="sharpe" /> de la cartera.
+          </p>
+        </div>
+      </GlossaryProvider>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Ratio de Sharpe' });
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: /Ratio de Sharpe/i });
+    expect(dialog.parentElement).toBe(document.body);
+    expect(container.contains(dialog)).toBe(false);
+
+    const closeButton = within(dialog).getByRole('button', { name: 'Cerrar definición' });
+    fireEvent.click(closeButton);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe('SectionRenderer', () => {
+  it('parses glossary tokens inside formula block labels into interactive GlossaryTerm buttons', () => {
+    const section: ModuleSection = {
+      id: 'sec-formula',
+      number: '01',
+      title: 'Métricas clave',
+      blocks: [
+        {
+          type: 'formula',
+          label: '[[term:sharpe|Ratio de Sharpe]] y [[term:drawdown|Drawdown]]',
+          latex: 'S = \\frac{R_p - R_f}{\\sigma_p}',
+        },
+      ],
+    };
+
+    const { container } = render(
+      <GlossaryProvider entries={MOCK_GLOSSARY}>
+        <SectionRenderer section={section} />
+      </GlossaryProvider>,
+    );
+
+    expect(container.textContent).not.toContain('[[term:');
+    expect(screen.getByRole('button', { name: 'Ratio de Sharpe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Drawdown' })).toBeInTheDocument();
   });
 });
 
@@ -276,5 +329,29 @@ describe('Sidebar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Confirmar/i }));
     expect(onResetProgress).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses unique id attributes for glossary search inputs when mobile drawer is open', () => {
+    const { container } = render(
+      <Sidebar
+        modules={MOCK_MODULES}
+        activeModuleId="m0"
+        completedModules={['m0']}
+        completionPercent={33}
+        glossaryEntries={MOCK_GLOSSARY}
+        onSelectModule={vi.fn()}
+        onOpenGlossary={vi.fn()}
+        onResetProgress={vi.fn()}
+        mobileOpen={true}
+        onCloseMobile={vi.fn()}
+      />,
+    );
+
+    const searchInputs = container.querySelectorAll('input[type="search"]');
+    expect(searchInputs).toHaveLength(2);
+
+    const ids = Array.from(searchInputs).map((input) => input.id);
+    expect(ids).toEqual(['desktop-glossary-search', 'mobile-glossary-search']);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

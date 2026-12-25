@@ -215,7 +215,7 @@ export function FrictionSimulatorLab() {
               axisLine={false}
               tickLine={false}
               width={62}
-              tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+              tickFormatter={(v) => (v < 1000 ? `$${Math.round(v)}` : `$${Math.round(v / 1000)}k`)}
             />
             <Tooltip content={<FrictionTooltip />} />
             <Line

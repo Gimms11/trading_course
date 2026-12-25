@@ -1,5 +1,32 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+
+async function copyTextSafely(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy textarea fallback
+  }
+
+  let textarea: HTMLTextAreaElement | null = null;
+  try {
+    textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', 'true');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    return Boolean(document.execCommand('copy'));
+  } catch {
+    return false;
+  } finally {
+    textarea?.remove();
+  }
+}
 
 interface ChecklistItem {
   id: string;
@@ -63,6 +90,15 @@ interface PreFlightChecklistLabProps {
 
 export function PreFlightChecklistLab({ checkedMap, onToggle }: PreFlightChecklistLabProps) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const completedCount = useMemo(
     () =>
@@ -107,20 +143,16 @@ export function PreFlightChecklistLab({ checkedMap, onToggle }: PreFlightCheckli
     }
 
     const markdown = lines.join('\n');
-    try {
-      await navigator.clipboard.writeText(markdown);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = markdown;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-    }
+    const ok = await copyTextSafely(markdown);
+    if (!ok) return;
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      timerRef.current = null;
+    }, 1800);
   };
 
   return (

@@ -45,12 +45,12 @@ Branch: `feat/quant-etf-guide` | Delivery strategy: `single-pr` (local commits o
 | ID | Linked Specs | Route | Status | Description & Evidence |
 |---|---|---|---|---|
 | T1 | S1, S2, S8 | inline | done | Repo init (`5765950`), scaffold Vite/React 19/Tailwind v4/Vitest, `types/course.ts`, `config/repo.ts`, `quantMath.ts`, `useProgress.ts`, `.env.example`, `deploy-pages.yml` (`tsc --noEmit` 0 errors, `vitest run` 10/10 passed) |
-| T2 | S2, S5 | delegated (Worker A) | in_progress | Editorial UI shell (`AppShell`, `Sidebar`, `MobileHeader`, `Breadcrumbs`, `GlossaryDrawer`), pedagogical components, `ColabBlock`, and `pedagogy.test.tsx` |
-| T3 | S6 | delegated (Worker B) | in_progress | `portfolioSeries.ts` (zero look-ahead), 6 interactive labs, and `labs.test.tsx` |
-| T4 | S3, S4, S7 | delegated (Worker C) | in_progress | `glossary.ts`, M0–M5 modules, 6 valid Colab `.ipynb` notebooks, and `curriculumIntegrity.test.ts` |
-| T5 | S1, S2, S8 | inline | pending | Integrate `src/App.tsx`, `src/main.tsx`, `.env.example`, `deploy-pages.yml`, `README.md`, run full seam verification |
-| T6 | S9 | delegated (`jd-judge-a` + `jd-judge-b`) | pending | Blind dual adversarial review over code, financial math, security, UI, and notebooks |
-| T7 | S9 | delegated (`browser`) | pending | Live Chrome QA across desktop/mobile, all 6 modules/labs, glossary, Colab links, quiz + note persistence |
+| T2 | S2, S5 | delegated (Worker A) | done | Commit `287b613`: 14 UI/pedagogy files + `pedagogy.test.tsx` (9/9 passed) |
+| T3 | S6 | delegated (Worker B) | done | Commit `fdc5d66`: `portfolioSeries.ts` + 6 labs + `labs.test.tsx` (9/9 passed) |
+| T4 | S3, S4, S7 | delegated (Worker C) | done | Commit `54d7732`: `glossary.ts` (45 terms), M0–M5, 6 `.ipynb` notebooks (AST OK: 6), `curriculumIntegrity.test.ts` (9/9 passed) |
+| T5 | S1, S2, S8 | inline | done | Commit `13ae8a5`: `App.tsx`, `main.tsx`, `README.md`; seam check: `tsc --noEmit` 0 errors, `vitest run` 37/37 passed, `vite build` OK |
+| T6 | S9 | delegated (`jd-judge-a` + `jd-judge-b`) | in_progress | Blind dual adversarial review over frozen HEAD `13ae8a5` |
+| T7 | S9 | delegated (`browser`) | in_progress | Live Chrome QA across desktop/mobile, all 6 modules/labs, glossary, Colab links, persistence |
 | T8 | S9 | delegated (`jd-fix-agent` + re-check) | pending | Fix confirmed defects, run regression tests, scoped re-judgment & browser spot-check, finalize commits & summary |
 
 ## Log

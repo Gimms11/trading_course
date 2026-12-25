@@ -47,8 +47,8 @@ function renderBlock(block: ContentBlock, key: string) {
           className="my-5 rounded-lg border border-[#E2DFD7] bg-[#FFFFFF] px-5 py-4 shadow-[0_1px_2px_rgba(24,24,27,0.03)]"
         >
           {block.label && (
-            <p className="mb-2 font-mono-quant text-[11px] font-medium tracking-[0.12em] text-[#71717A] uppercase">
-              {block.label}
+            <p className="mb-2 font-mono-quant text-[11px] font-medium tracking-[0.04em] text-[#71717A] normal-case">
+              <RichText text={block.label} />
             </p>
           )}
           <div className="overflow-x-auto py-1 text-center">

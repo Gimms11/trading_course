@@ -42,6 +42,25 @@ describe('useProgress', () => {
     expect(result.current.progress.version).toBe(1);
   });
 
+  it('filters unknown module IDs from localStorage and clamps completionPercent to [0, 100]', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        completedModules: ['m0', 'legacy', 'foo'],
+        quizAnswers: {},
+        notes: {},
+        checklist: {},
+      }),
+    );
+
+    const { result } = renderHook(() => useProgress());
+    expect(result.current.completedCount).toBe(1);
+    expect(result.current.progress.completedModules).toEqual(['m0']);
+    expect(result.current.completionPercent).toBe(Math.round((1 / 6) * 100));
+    expect(result.current.completionPercent).toBeLessThanOrEqual(100);
+  });
+
   it('resets module quiz and full progress cleanly', () => {
     const { result } = renderHook(() => useProgress());
 

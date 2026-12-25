@@ -25,7 +25,7 @@ export function ModuleNotes({ moduleId, value, onChange }: ModuleNotesProps) {
           Notas de estudio
         </label>
 
-        <span className="inline-flex items-center gap-1.5 font-sans-editorial text-[0.76rem] text-[#71717A]">
+        <span className="inline-flex items-center gap-1.5 font-sans-editorial text-[0.76rem] text-[#5C5C66]">
           <Check className="h-3.5 w-3.5 text-[#1B4332]" aria-hidden="true" />
           Guardado automáticamente en este navegador
         </span>
@@ -36,13 +36,13 @@ export function ModuleNotes({ moduleId, value, onChange }: ModuleNotesProps) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         rows={5}
-        placeholder="Escriba dudas, hipótesis para probar en Colab o conclusiones clave de este módulo..."
+        placeholder="Escribe dudas, hipótesis para probar en Colab o conclusiones clave de este módulo..."
         style={{
           backgroundImage:
             'repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(226, 223, 215, 0.55) 27px, rgba(226, 223, 215, 0.55) 28px)',
           lineHeight: '28px',
         }}
-        className="w-full resize-y rounded-md border border-[#E2DFD7] bg-[#FAF8F4] px-3.5 py-2 font-sans-editorial text-[0.92rem] text-[#18181B] placeholder:text-[#71717A]/75 focus:border-[#1B4332] focus:bg-[#FFFFFF] focus:outline-none"
+        className="w-full resize-y rounded-md border border-[#E2DFD7] bg-[#FAF8F4] px-3.5 py-2 font-sans-editorial text-[0.92rem] text-[#18181B] placeholder:text-[#5C5C66]/80 focus:border-[#1B4332] focus:bg-[#FFFFFF] focus:outline-none"
       />
     </section>
   );

@@ -29,7 +29,7 @@ export function MobileHeader({
           <p className="truncate font-serif-editorial text-[0.96rem] leading-tight font-semibold text-[#18181B]">
             {activeTitle}
           </p>
-          <p className="font-mono-quant text-[10px] text-[#71717A] tabular-nums">
+          <p className="font-mono-quant text-[10px] text-[#5C5C66] tabular-nums">
             Progreso: {completionPercent}%
           </p>
         </div>

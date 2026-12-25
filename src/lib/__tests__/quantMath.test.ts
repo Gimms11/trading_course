@@ -60,6 +60,19 @@ describe('quantMath', () => {
     expect(resA.volatileFinalCapital).toBeLessThan(resA.smoothFinalCapital);
   });
 
+  it('simulateCompoundPaths preserves volatility drag on odd horizons like 15-year Bono estable', () => {
+    const bond = simulateCompoundPaths({
+      initialCapital: 10000,
+      years: 15,
+      annualReturnPct: 5,
+      annualVolPct: 5,
+    });
+    expect(bond.points).toHaveLength(16);
+    expect(bond.volatileFinalCapital).toBeLessThan(bond.smoothFinalCapital);
+    expect(bond.volatilityDragPct).toBeGreaterThan(0);
+    expect(bond.expectedGeometricReturnPct).toBeLessThan(bond.arithmeticReturnPct);
+  });
+
   it('simulateFrictionImpact degrades net equity more with higher slippage and daily frequency', () => {
     const lowFriction = simulateFrictionImpact({
       slippageBps: 2,

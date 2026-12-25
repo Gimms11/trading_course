@@ -48,7 +48,7 @@ export const m4RotacionMomentum: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Nuestra estrategia insignia combina tres capas complementarias inspiradas en Gary Antonacci (*Dual Momentum*) y Meb Faber (*Tactical Asset Allocation*):',
+          text: 'Nuestra estrategia insignia combina tres capas complementarias inspiradas en Gary Antonacci (Dual Momentum) y Meb Faber (Tactical Asset Allocation):',
         },
         {
           type: 'table',
@@ -82,7 +82,7 @@ export const m4RotacionMomentum: CourseModule = {
             ],
             [
               '4. Control de volatilidad',
-              'Ponderación por [[term:volatilidad-inversa|volatilidad inversa]] usando ventana de 60 días (o 3 meses).',
+              'Ponderación por [[term:volatilidad-inversa|volatilidad inversa]]: ventana de 60 días hábiles (~3 meses) en el notebook y 6 observaciones mensuales en el explorador interactivo.',
               'Dar menos peso al activo más turbulento (ej. `QQQ`) para suavizar la curva de capital.',
             ],
           ],
@@ -109,9 +109,9 @@ export const m4RotacionMomentum: CourseModule = {
           type: 'colab',
           title: 'Motor completo de Rotación Dual Momentum + Volatilidad Inversa',
           notebook: '04_rotacion_momentum.ipynb',
-          formula: 'r_{p, t} = \\sum_i w_{i, t-1} r_{i, t} - c \\cdot \\frac{1}{2}\\sum_i |w_{i, t-1} - w_{i, t-2}|',
+          formula: 'r_{p, t} = \\sum_i w_{i, t-1} r_{i, t} - c \\cdot \\sum_i |w_{i, t-1} - w_{i, t-2}|',
           theory:
-            'Cada fila de `pesos_objetivo` se desplaza una posición (`shift(1)`) antes de multiplicarse por los retornos mensuales futuros.',
+            'Cada fila de `pesos_objetivo` se desplaza una posición (`shift(1)`) antes de multiplicarse por los retornos mensuales futuros. El costo unilateral `c` por pierna se aplica al volumen bruto operado `Σ|Δw| = 2 × turnover one-way`.',
           code: `import numpy as np
 import pandas as pd
 
@@ -174,9 +174,10 @@ def backtest_dual_momentum(
 
     # REGLA ANTI-FUTURO: los pesos decididos en cierre t operan en el mes t+1
     pesos_activos = pesos.shift(1).fillna(0.0)
-    turnover = 0.5 * pesos_activos.diff().abs().sum(axis=1).fillna(0.0)
+    leg_turnover = pesos_activos.diff().abs().sum(axis=1).fillna(0.0)
+    turnover = 0.5 * leg_turnover  # Turnover one-way para reporte
     ret_bruto = (pesos_activos * m_ret).sum(axis=1)
-    ret_neto = ret_bruto - turnover * (costo_bps / 10_000.0)
+    ret_neto = ret_bruto - leg_turnover * (costo_bps / 10_000.0)
 
     return pd.DataFrame({
         "ret_neto": ret_neto,

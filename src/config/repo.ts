@@ -1,16 +1,29 @@
 const DEFAULT_REPO = 'tu-usuario/trading_course';
 const DEFAULT_BRANCH = 'main';
+const VALID_REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 function sanitizeRepo(value: string | undefined): string {
   const trimmed = value?.trim();
   if (!trimmed) return DEFAULT_REPO;
-  return trimmed.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '') || DEFAULT_REPO;
+  const cleaned = trimmed
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  return VALID_REPO_PATTERN.test(cleaned) ? cleaned : DEFAULT_REPO;
 }
 
 function sanitizeBranch(value: string | undefined): string {
   const trimmed = value?.trim();
   if (!trimmed) return DEFAULT_BRANCH;
   return trimmed.replace(/^\/+|\/+$/g, '') || DEFAULT_BRANCH;
+}
+
+function encodePathSegments(path: string): string {
+  return path
+    .split('/')
+    .filter((segment) => segment.length > 0)
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
 }
 
 export const REPO_CONFIG = {
@@ -25,9 +38,14 @@ export function isPlaceholderRepo(repo: string = REPO_CONFIG.githubRepo): boolea
 
 function normalizeNotebookPath(notebook: string): string {
   const cleaned = notebook.trim().replace(/^\/+/, '');
-  return cleaned.startsWith(`${REPO_CONFIG.notebooksDir}/`)
-    ? cleaned
-    : `${REPO_CONFIG.notebooksDir}/${cleaned}`;
+  const segments = cleaned.split('/').filter((segment) => segment.length > 0);
+  if (segments.some((segment) => segment === '..')) {
+    throw new Error(`Invalid notebook path: "${notebook}"`);
+  }
+  const normalized = segments.join('/');
+  return normalized.startsWith(`${REPO_CONFIG.notebooksDir}/`)
+    ? normalized
+    : `${REPO_CONFIG.notebooksDir}/${normalized}`;
 }
 
 export function buildColabUrl(
@@ -35,8 +53,10 @@ export function buildColabUrl(
   repo: string = REPO_CONFIG.githubRepo,
   branch: string = REPO_CONFIG.githubBranch,
 ): string {
-  const path = normalizeNotebookPath(notebook);
-  return `https://colab.research.google.com/github/${repo}/blob/${branch}/${path}`;
+  const safeRepo = sanitizeRepo(repo);
+  const safeBranch = encodePathSegments(sanitizeBranch(branch));
+  const path = encodePathSegments(normalizeNotebookPath(notebook));
+  return `https://colab.research.google.com/github/${safeRepo}/blob/${safeBranch}/${path}`;
 }
 
 export function buildGitHubNotebookUrl(
@@ -44,6 +64,8 @@ export function buildGitHubNotebookUrl(
   repo: string = REPO_CONFIG.githubRepo,
   branch: string = REPO_CONFIG.githubBranch,
 ): string {
-  const path = normalizeNotebookPath(notebook);
-  return `https://github.com/${repo}/blob/${branch}/${path}`;
+  const safeRepo = sanitizeRepo(repo);
+  const safeBranch = encodePathSegments(sanitizeBranch(branch));
+  const path = encodePathSegments(normalizeNotebookPath(notebook));
+  return `https://github.com/${safeRepo}/blob/${safeBranch}/${path}`;
 }

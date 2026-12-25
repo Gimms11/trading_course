@@ -119,7 +119,7 @@ export function GlossaryDrawer({
               <h2 className="font-serif-editorial text-[1.25rem] leading-none font-semibold text-[#18181B]">
                 Glosario cuantitativo
               </h2>
-              <p className="mt-1 font-mono-quant text-[10px] tracking-wider text-[#71717A] uppercase tabular-nums">
+              <p className="mt-1 font-mono-quant text-[10px] tracking-wider text-[#5C5C66] uppercase tabular-nums">
                 {filteredEntries.length} de {entries.length} términos
               </p>
             </div>
@@ -138,7 +138,7 @@ export function GlossaryDrawer({
         <div className="space-y-3 border-b border-[#E2DFD7] bg-[#FFFFFF] px-5 py-3.5">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#71717A]"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5C5C66]"
               aria-hidden="true"
             />
             <input
@@ -148,14 +148,14 @@ export function GlossaryDrawer({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Buscar término, fórmula o categoría..."
               aria-label="Buscar en el glosario"
-              className="w-full rounded-md border border-[#E2DFD7] bg-[#F7F5F0] py-2 pr-8 pl-9 font-sans-editorial text-[0.88rem] text-[#18181B] placeholder:text-[#71717A] focus:border-[#1B4332] focus:bg-[#FFFFFF] focus:outline-none"
+              className="w-full rounded-md border border-[#E2DFD7] bg-[#F7F5F0] py-2 pr-8 pl-9 font-sans-editorial text-[0.88rem] text-[#18181B] placeholder:text-[#5C5C66] focus:border-[#1B4332] focus:bg-[#FFFFFF] focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Limpiar búsqueda"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[#71717A] hover:bg-[#EFECE4] hover:text-[#18181B]"
+                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[#5C5C66] hover:bg-[#EFECE4] hover:text-[#18181B]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -199,8 +199,8 @@ export function GlossaryDrawer({
               <p className="font-serif-editorial text-[1.05rem] text-[#18181B]">
                 Sin coincidencias
               </p>
-              <p className="mt-1 font-sans-editorial text-[0.84rem] text-[#71717A]">
-                Pruebe con otro término o restablezca el filtro de categoría.
+              <p className="mt-1 font-sans-editorial text-[0.84rem] text-[#5C5C66]">
+                Prueba con otro término o restablece el filtro de categoría.
               </p>
             </div>
           ) : (
@@ -235,7 +235,7 @@ export function GlossaryDrawer({
                     </div>
                   )}
 
-                  <p className="mt-2 font-mono-quant text-[10px] tracking-wider text-[#71717A] uppercase">
+                  <p className="mt-2 font-mono-quant text-[10px] tracking-wider text-[#5C5C66] uppercase">
                     Módulo {entry.moduleId.toUpperCase()}
                   </p>
                 </article>

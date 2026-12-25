@@ -12,7 +12,7 @@ export function Breadcrumbs({ moduleNumber, moduleTitle, isCompleted }: Breadcru
       aria-label="Ruta de navegación"
       className="mb-6 flex flex-wrap items-center justify-between gap-2 text-[0.8rem]"
     >
-      <ol className="flex min-w-0 items-center gap-1.5 text-[#71717A]">
+      <ol className="flex min-w-0 items-center gap-1.5 text-[#5C5C66]">
         <li className="shrink-0 font-sans-editorial">Quant ETF Lab</li>
         <li aria-hidden="true" className="shrink-0 text-[#A1A1AA]">
           <ChevronRight className="h-3.5 w-3.5" />

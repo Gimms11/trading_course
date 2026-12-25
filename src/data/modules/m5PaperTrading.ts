@@ -151,7 +151,7 @@ def ejecutar_plan_ordenes(plan: list[dict], periodo: str) -> None:
         client.submit_order(order_data=req)
         print(f"[PAPER SENT] {cid} @ {datetime.now(timezone.utc).isoformat()}")`,
           caption:
-            'El ejemplo ilustra `MarketOrderRequest` por brevedad; en el notebook también se muestra cómo inspeccionar cuenta, posiciones y enviar `LimitOrderRequest` en entorno `paper=True`.',
+            'Tanto el ejemplo como el notebook utilizan `MarketOrderRequest` con `paper=True` y `client_order_id` determinístico para inspeccionar la cuenta, calcular posiciones objetivo y evitar duplicados; para órdenes limitadas en horario regular puedes sustituirla por `LimitOrderRequest` con precio límite explícito.',
         },
         {
           type: 'myth-vs-reality',

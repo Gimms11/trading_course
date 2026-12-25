@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   Clock,
   ExternalLink,
   FlaskConical,
@@ -184,7 +183,7 @@ export default function App() {
               type="button"
               onClick={() => setDismissedRepoBanner(true)}
               aria-label="Ocultar aviso de configuración de repositorio"
-              className="shrink-0 rounded-md p-1 text-[#71717A] transition-colors hover:bg-white/70 hover:text-[#18181B] active:scale-[0.98]"
+              className="shrink-0 rounded-md p-1 text-[#5C5C66] transition-colors hover:bg-white/70 hover:text-[#18181B] active:scale-[0.98]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -209,7 +208,7 @@ export default function App() {
 
             <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-[#52525B]">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2DFD7] bg-white px-3 py-1 font-mono-quant tabular-nums">
-                <Clock className="h-3.5 w-3.5 text-[#71717A]" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-[#5C5C66]" aria-hidden="true" />
                 {activeModule.readingMinutes} min de lectura
               </span>
 
@@ -223,17 +222,10 @@ export default function App() {
                 Abrir cuaderno {activeModule.numberLabel} en Colab
                 <ExternalLink className="h-3 w-3 opacity-80" aria-hidden="true" />
               </a>
-
-              {activeCompleted && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1B4332]/20 bg-[#EAF2EE] px-3 py-1 font-medium text-[#1B4332]">
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Completado
-                </span>
-              )}
             </div>
 
             <div className="mt-6 rounded-xl border border-[#E2DFD7] bg-white p-5">
-              <p className="font-mono-quant text-[11px] font-medium uppercase tracking-[0.12em] text-[#71717A]">
+              <p className="font-mono-quant text-[11px] font-medium uppercase tracking-[0.12em] text-[#5C5C66]">
                 Objetivos del módulo
               </p>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#3F3F46]">
@@ -259,7 +251,7 @@ export default function App() {
           <section
             id={`lab-${activeModule.lab.id}`}
             aria-labelledby={`lab-heading-${activeModule.lab.id}`}
-            className="scroll-mt-8 rounded-2xl border border-[#E2DFD7] bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-6"
+            className="scroll-mt-20 lg:scroll-mt-8 rounded-2xl border border-[#E2DFD7] bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)] sm:p-6"
           >
             <div className="mb-5 border-b border-[#EFECE4] pb-4">
               <div className="inline-flex items-center gap-1.5 font-mono-quant text-[11px] font-medium uppercase tracking-[0.12em] text-[#1B4332]">
@@ -309,7 +301,7 @@ export default function App() {
           >
             <h2
               id={`sources-${activeModule.id}`}
-              className="font-mono-quant text-[11px] font-medium uppercase tracking-[0.12em] text-[#71717A]"
+              className="font-mono-quant text-[11px] font-medium uppercase tracking-[0.12em] text-[#5C5C66]"
             >
               Fuentes primarias y lectura recomendada
             </h2>
@@ -328,7 +320,7 @@ export default function App() {
                   {source.author && (
                     <span className="text-[#52525B]"> — {source.author}</span>
                   )}
-                  <p className="text-xs leading-relaxed text-[#71717A]">{source.note}</p>
+                  <p className="text-xs leading-relaxed text-[#5C5C66]">{source.note}</p>
                 </li>
               ))}
             </ul>
@@ -345,11 +337,11 @@ export default function App() {
                 className="group flex flex-1 items-center gap-3 rounded-xl border border-[#E2DFD7] bg-white px-4 py-3 text-left transition-colors hover:border-[#1B4332]/40 hover:bg-[#FAF9F6] active:scale-[0.98]"
               >
                 <ArrowLeft
-                  className="h-4 w-4 shrink-0 text-[#71717A] transition-transform group-hover:-translate-x-0.5 group-hover:text-[#1B4332]"
+                  className="h-4 w-4 shrink-0 text-[#5C5C66] transition-transform group-hover:-translate-x-0.5 group-hover:text-[#1B4332]"
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <p className="font-mono-quant text-[11px] uppercase tracking-wider text-[#71717A]">
+                  <p className="font-mono-quant text-[11px] uppercase tracking-wider text-[#5C5C66]">
                     Anterior · {prevModule.numberLabel}
                   </p>
                   <p className="truncate text-sm font-medium text-[#18181B]">
@@ -381,7 +373,7 @@ export default function App() {
             )}
           </nav>
 
-          <footer className="pb-6 pt-2 text-center text-xs leading-relaxed text-[#71717A]">
+          <footer className="pb-6 pt-2 text-center text-xs leading-relaxed text-[#5C5C66]">
             Material estrictamente educativo sobre finanzas cuantitativas y programación en Python.
             No constituye asesoría financiera ni recomendación de inversión.
           </footer>

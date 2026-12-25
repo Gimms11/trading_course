@@ -250,7 +250,8 @@ function buildPriceIndexSeries(data: MonthlyReturnRow[]): Record<AssetTicker, nu
  *
  * At month `t`:
  * - Momentum return is computed strictly from close[t - 1 - lookbackMonths] to close[t - 1].
- * - Trend filter checks close[t - 1] > SMA_10_months[t - 1] and positive momentum.
+ * - Absolute momentum (`momentumReturn > shyMomentum`, both through end of month t - 1) is ALWAYS active.
+ * - Trend filter (`close[t - 1] > SMA_10_months[t - 1]`) is toggled independently by `useTrendFilter`.
  * - Volatility is computed over the 6 trailing monthly returns ending at t - 1.
  * - Resulting weights are applied to month `t`'s return, net of 5 bps per turnover leg.
  */
@@ -280,6 +281,11 @@ export function runMomentumBacktest(
   const holdingsLabels: string[] = [];
 
   for (let t = startIndex; t < dataset.length; t++) {
+    // Note: prices[ticker][t] stores the close at the END of month dataset[t - 1].
+    const shyClosePrev = prices.SHY[t];
+    const shyCloseLookback = prices.SHY[t - lookbackMonths];
+    const shyMomentum = shyCloseLookback > 0 ? shyClosePrev / shyCloseLookback - 1 : 0;
+
     // Signal strictly uses information available at the END of month t - 1.
     const scored = RISK_TICKERS.map((ticker) => {
       const closePrev = prices[ticker][t]; // end of month t - 1
@@ -289,16 +295,20 @@ export function runMomentumBacktest(
       const smaSliceStart = Math.max(0, t - TREND_SMA_MONTHS + 1);
       const smaSlice = prices[ticker].slice(smaSliceStart, t + 1);
       const sma10 = smaSlice.reduce((acc, v) => acc + v, 0) / smaSlice.length;
-      const aboveTrend = closePrev > sma10 && momentumReturn > 0;
+
+      const passesAbs = momentumReturn > shyMomentum;
+      const passesTrend = closePrev > sma10;
 
       const volStart = Math.max(0, t - VOL_LOOKBACK_MONTHS);
       const trailingReturns = dataset.slice(volStart, t).map((row) => row.returns[ticker]);
       const vol = Math.max(sampleStdDev(trailingReturns), 0.005);
 
-      return { ticker, momentumReturn, aboveTrend, vol };
+      return { ticker, momentumReturn, passesAbs, passesTrend, vol };
     });
 
-    const eligible = useTrendFilter ? scored.filter((item) => item.aboveTrend) : scored;
+    const eligible = scored.filter(
+      (item) => item.passesAbs && (!useTrendFilter || item.passesTrend),
+    );
     const selected = [...eligible]
       .sort((a, b) => b.momentumReturn - a.momentumReturn)
       .slice(0, 2);

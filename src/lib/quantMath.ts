@@ -112,17 +112,27 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Simulates a smooth compounding curve vs a deterministic alternating-volatility curve
- * with the exact same arithmetic mean return, illustrating volatility drag.
+ * Simulates a smooth compounding curve vs a deterministic curve with paired symmetric
+ * intra-year shocks (±sigma/sqrt(2)), preserving the equivalent mean return while
+ * exhibiting exact variance drain (-sigma^2 / 2) for every integer year >= 1.
  */
 export function simulateCompoundPaths(input: CompoundPathInput): CompoundPathResult {
   const initialCapital = Math.max(100, input.initialCapital);
   const years = clamp(Math.round(input.years), 1, 30);
-  const mu = input.annualReturnPct / 100;
+  const mu = clamp(input.annualReturnPct / 100, -0.95, 2);
   const sigma = clamp(input.annualVolPct / 100, 0, 0.7);
 
-  // Use paired +sigma / -sigma swings so the arithmetic mean matches `mu`
-  // while the geometric mean exhibits the exact variance drain.
+  // Two symmetric half-year steps around the equivalent semi-annual rate `g` ensure:
+  // - Smooth annual factor: (1 + g)^2 === 1 + mu
+  // - Volatile annual factor: (1 + g + volShock) * (1 + g - volShock) = (1 + mu) - volShock^2
+  // which is strictly less than `1 + mu` whenever sigma > 0, for every year >= 1.
+  const g = Math.pow(1 + mu, 0.5) - 1;
+  const volShock = Math.min(sigma / Math.SQRT2, 0.9);
+  const r1 = Math.max(-0.95, g + volShock);
+  const r2 = Math.max(-0.95, g - volShock);
+  const annualSmoothFactor = 1 + mu;
+  const annualVolatileFactor = (1 + r1) * (1 + r2);
+
   const points: CompoundPathPoint[] = [
     {
       year: 0,
@@ -135,10 +145,8 @@ export function simulateCompoundPaths(input: CompoundPathInput): CompoundPathRes
   let volatileEquity = initialCapital;
 
   for (let year = 1; year <= years; year++) {
-    smoothEquity *= 1 + mu;
-    const shock = year % 2 === 1 ? sigma : -sigma;
-    const effectiveReturn = Math.max(-0.95, mu + shock);
-    volatileEquity *= 1 + effectiveReturn;
+    smoothEquity *= annualSmoothFactor;
+    volatileEquity *= annualVolatileFactor;
 
     points.push({
       year,
@@ -147,15 +155,16 @@ export function simulateCompoundPaths(input: CompoundPathInput): CompoundPathRes
     });
   }
 
-  const expectedGeometric = mu - 0.5 * sigma * sigma;
+  const expectedGeometricReturnPct = round2((Math.max(0.01, annualVolatileFactor) - 1) * 100);
+  const volatilityDragPct = round2(mu * 100 - expectedGeometricReturnPct);
 
   return {
     points,
     smoothFinalCapital: round2(smoothEquity),
     volatileFinalCapital: round2(volatileEquity),
     arithmeticReturnPct: round2(mu * 100),
-    expectedGeometricReturnPct: round2(expectedGeometric * 100),
-    volatilityDragPct: round2(0.5 * sigma * sigma * 100),
+    expectedGeometricReturnPct,
+    volatilityDragPct,
   };
 }
 
@@ -302,11 +311,12 @@ export function simulateFrictionImpact(input: FrictionSimulationInput): Friction
     const monthlySlippageCost = netEquity * monthlyTurnover * slippageRate;
     const monthlyCommissionCost = (eventsPerYear / 12) * ordersPerEvent * commissionPerOrder;
     const monthlyTotalCost = monthlySlippageCost + monthlyCommissionCost;
-    const monthlyCostRate = netEquity > 0 ? monthlyTotalCost / netEquity : 0;
+    const effectiveCost = Math.min(netEquity, monthlyTotalCost);
+    const monthlyCostRate = netEquity > 0 ? effectiveCost / netEquity : 0;
 
     const rNet = Math.max(-0.95, rGross - monthlyCostRate);
     netEquity *= 1 + rNet;
-    totalCostPaid += monthlyTotalCost;
+    totalCostPaid += effectiveCost;
     netMonthlyReturns.push(rNet);
 
     const yearMarker = m % 12 === 0 ? `Año ${m / 12}` : `M${m}`;

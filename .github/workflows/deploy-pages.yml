@@ -36,9 +36,21 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Compute Pages base path
+        id: pages_base
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ "$REPO_NAME" = "${REPO_OWNER}.github.io" ]; then
+            echo "base_path=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "base_path=/${REPO_NAME}/" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build production bundle
         env:
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_BASE_PATH: ${{ steps.pages_base.outputs.base_path }}
           VITE_GITHUB_REPO: ${{ github.repository }}
           VITE_GITHUB_BRANCH: ${{ github.ref_name }}
         run: npm run build

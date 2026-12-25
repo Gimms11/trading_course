@@ -158,6 +158,25 @@ describe('curriculum integrity', () => {
     expect(hits).toEqual([]);
   });
 
+  it('never leaves stray single-asterisk markdown italics in educational prose', () => {
+    const strayItalicRe = /(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g;
+    const hits: string[] = [];
+
+    for (const mod of MODULES) {
+      for (const text of collectModuleText(mod)) {
+        const cleaned = text
+          .replace(/\[\[math:[^\]]+\]\]/g, '')
+          .replace(/`[^`]*`/g, '')
+          .replace(/\*\*[^*]+\*\*/g, '');
+        for (const match of cleaned.matchAll(strayItalicRe)) {
+          hits.push(`${mod.id}: ${match[0]}`);
+        }
+      }
+    }
+
+    expect(hits).toEqual([]);
+  });
+
   it('provides 3 valid conceptual quiz questions per module', () => {
     for (const mod of MODULES) {
       expect(mod.quiz).toHaveLength(3);

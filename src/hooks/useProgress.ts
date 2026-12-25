@@ -3,6 +3,7 @@ import type { ModuleId, ProgressState } from '../types/course';
 
 export const STORAGE_KEY = 'quant-etf-guide:v1';
 export const TOTAL_MODULES = 6;
+const VALID_MODULE_IDS = new Set<ModuleId>(['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
 
 const EMPTY_PROGRESS: ProgressState = {
   version: 1,
@@ -25,7 +26,9 @@ function readStoredProgress(): ProgressState {
     if (!isRecord(parsed) || parsed.version !== 1) return EMPTY_PROGRESS;
 
     const completedModules = Array.isArray(parsed.completedModules)
-      ? parsed.completedModules.filter((id): id is ModuleId => typeof id === 'string')
+      ? parsed.completedModules.filter(
+          (id): id is ModuleId => typeof id === 'string' && VALID_MODULE_IDS.has(id as ModuleId),
+        )
       : [];
 
     const quizAnswers: ProgressState['quizAnswers'] = {};
@@ -170,7 +173,10 @@ export function useProgress() {
   );
 
   const completedCount = progress.completedModules.length;
-  const completionPercent = Math.round((completedCount / TOTAL_MODULES) * 100);
+  const completionPercent = Math.min(
+    100,
+    Math.max(0, Math.round((completedCount / TOTAL_MODULES) * 100)),
+  );
 
   return {
     progress,

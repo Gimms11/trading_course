@@ -64,19 +64,20 @@ async function copyTextSafely(text: string): Promise<boolean> {
     // Fall through to legacy textarea fallback
   }
 
+  let textarea: HTMLTextAreaElement | null = null;
   try {
-    const textarea = document.createElement('textarea');
+    textarea = document.createElement('textarea');
     textarea.value = text;
     textarea.setAttribute('readonly', 'true');
     textarea.style.position = 'fixed';
     textarea.style.opacity = '0';
     document.body.appendChild(textarea);
     textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
+    return Boolean(document.execCommand('copy'));
   } catch {
     return false;
+  } finally {
+    textarea?.remove();
   }
 }
 
@@ -103,12 +104,16 @@ export function ColabBlock({
   }, []);
 
   const handleCopy = async () => {
-    await copyTextSafely(code);
+    const ok = await copyTextSafely(code);
+    if (!ok) return;
     setCopied(true);
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
     }
-    timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    timerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      timerRef.current = null;
+    }, 2000);
   };
 
   const colabUrl = buildColabUrl(notebook);

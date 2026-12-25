@@ -86,7 +86,7 @@ export function CheckpointQuiz({
               Módulo completado con éxito
             </p>
             <p className="mt-0.5 font-sans-editorial text-[0.84rem] text-[#143326]">
-              Ha respondido correctamente todas las preguntas conceptuales. Su progreso quedó
+              Has respondido correctamente todas las preguntas conceptuales. Tu progreso quedó
               guardado en este navegador.
             </p>
           </div>
@@ -102,7 +102,7 @@ export function CheckpointQuiz({
           return (
             <fieldset key={question.id} className="space-y-3">
               <legend className="font-sans-editorial text-[0.98rem] leading-relaxed font-semibold text-[#18181B]">
-                <span className="font-mono-quant mr-2 text-[0.85rem] text-[#71717A] tabular-nums">
+                <span className="font-mono-quant mr-2 text-[0.85rem] text-[#5C5C66] tabular-nums">
                   0{qIndex + 1}.
                 </span>
                 <RichText text={question.prompt} />
@@ -177,7 +177,7 @@ export function CheckpointQuiz({
                       isQuestionCorrect ? 'text-[#1B4332]' : 'text-[#9B2226]'
                     }`}
                   >
-                    {isQuestionCorrect ? 'Correcto' : 'Revise este concepto'}
+                    {isQuestionCorrect ? 'Correcto' : 'Revisa este concepto'}
                   </p>
                   <p className="font-sans-editorial">
                     <RichText text={question.explanation} />

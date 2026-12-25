@@ -323,7 +323,7 @@ export function CompoundAndPandasLab() {
                 {formatUsd(simulation.volatileFinalCapital)}
               </p>
               <p className="font-mono-quant mt-0.5 text-[11px] text-[#71717A]">
-                Misma media aritmética ({simulation.arithmeticReturnPct}%)
+                Media equivalente ({simulation.arithmeticReturnPct}%)
               </p>
             </div>
 
@@ -379,9 +379,10 @@ export function CompoundAndPandasLab() {
           </div>
 
           <p className="text-xs leading-relaxed text-[#52525B]">
-            Ambos caminos comparten exactamente la misma media aritmética ({annualReturnPct}%),
-            pero las oscilaciones alternas de ±{annualVolPct}% reducen la tasa compuesta efectiva
-            debido al término <span className="font-mono-quant">−σ²/2</span>.
+            Ambos caminos comparten la misma tasa media equivalente ({annualReturnPct}% anual),
+            pero los choques semestrales simétricos de ±{(annualVolPct / Math.SQRT2).toFixed(1)}%
+            reducen la tasa compuesta efectiva en el término{' '}
+            <span className="font-mono-quant">−σ²/2</span> para cualquier horizonte.
           </p>
         </div>
       ) : (

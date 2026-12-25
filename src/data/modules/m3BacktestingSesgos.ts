@@ -170,16 +170,16 @@ def evaluar_cruce_sma(precios: pd.Series, ventana: int = 200, costo_bps: float =
     },
     {
       id: 'm3-q2',
-      prompt: 'Si tu estrategia realiza un rebalanceo mensual con turnover de 0.50 (50% del capital) y un costo unilateral de 10 bps (0.10%), ¿cuál es el costo aproximado sobre el portafolio ese mes?',
+      prompt: 'Si tu estrategia realiza un rebalanceo mensual con turnover unidireccional (one-way) de 0.50 (vende 50% y compra 50% del capital) y un costo unilateral por pierna de 10 bps (0.10%), ¿cuál es el costo aproximado sobre el portafolio ese mes?',
       options: [
         '0.05% (5 bps)',
+        '0.10% (10 bps)',
         '0.50% (50 bps)',
         '1.00% (100 bps)',
-        '5.00% (500 bps)',
       ],
-      correctIndex: 0,
+      correctIndex: 1,
       explanation:
-        'Un turnover de 0.50 multiplicado por 10 bps (0.10%) equivale a 0.50 × 0.0010 = 0.0005, es decir, 0.05% (5 bps) del capital total en ese rebalanceo.',
+        'Con turnover one-way de 0.50, el volumen bruto operado (dos piernas: venta + compra) es Σ|Δw| = 2 × 0.50 = 1.00. Multiplicado por 10 bps (0.10%) por pierna equivale a 1.00 × 0.0010 = 0.0010, es decir, 0.10% (10 bps) del capital total en ese rebalanceo.',
     },
     {
       id: 'm3-q3',
