@@ -49,9 +49,9 @@ Branch: `feat/quant-etf-guide` | Delivery strategy: `single-pr` (local commits o
 | T3 | S6 | delegated (Worker B) | done | Commit `fdc5d66`: `portfolioSeries.ts` + 6 labs + `labs.test.tsx` (9/9 passed) |
 | T4 | S3, S4, S7 | delegated (Worker C) | done | Commit `54d7732`: `glossary.ts` (45 terms), M0–M5, 6 `.ipynb` notebooks (AST OK: 6), `curriculumIntegrity.test.ts` (9/9 passed) |
 | T5 | S1, S2, S8 | inline | done | Commit `13ae8a5`: `App.tsx`, `main.tsx`, `README.md`; seam check: `tsc --noEmit` 0 errors, `vitest run` 37/37 passed, `vite build` OK |
-| T6 | S9 | delegated (`jd-judge-a` + `jd-judge-b`) | in_progress | Blind dual adversarial review over frozen HEAD `13ae8a5` |
-| T7 | S9 | delegated (`browser`) | in_progress | Live Chrome QA across desktop/mobile, all 6 modules/labs, glossary, Colab links, persistence |
-| T8 | S9 | delegated (`jd-fix-agent` + re-check) | pending | Fix confirmed defects, run regression tests, scoped re-judgment & browser spot-check, finalize commits & summary |
+| T6 | S9 | delegated (`jd-judge-a` + `jd-judge-b`) | done | Dual blind review on `13ae8a5` found 6 CRITICAL (`C1`–`C6`) + 12 WARNING (`W1`–`W12`); scoped re-judgment on `3b09e91`: both judges `JUDGMENT: APPROVED` (18/18 RESOLVED, 0 blocking regressions) |
+| T7 | S9 | delegated (`browser`) | failed | Blocked: Chrome remote debugging disabled (`DevToolsActivePort` not found in `C:\Users\lordm\AppData\Local\Google\Chrome\User Data\`). Re-runnable once enabled via `chrome://inspect/#remote-debugging` |
+| T8 | S9 | delegated (`quant-worker` × 2 + inline) | done | Commit `3b09e91` (`C1`–`C6`, `W1`–`W12` + `src/__tests__/App.test.tsx`); `tsc --noEmit` 0 errors, `vitest run` 6/6 files (45/45 tests), `vite build` clean (5.10s), Python AST `AST OK: 6`. Risk: none (isolated local greenfield app; no remote push) |
 
 ## Log
 
@@ -60,3 +60,4 @@ Branch: `feat/quant-etf-guide` | Delivery strategy: `single-pr` (local commits o
 - **L3 (verbatim user request #3)**: `"con conceptos de la bolsa nada estoy en 0, ni siquiera sé que es un etf..."`
 - **L4 (environment note)**: Verified Node `v24.12.0`, npm `11.6.2`, Git `2.50.1.windows.1`, Python `3.11.9`. Language contract: English code/identifiers/commits; neutral professional Spanish educational/UI copy; warm Rioplatense Spanish chat replies.
 - **L5 (Engram mirror note)**: Attempted `mem_save` for `odd/quant-etf-guide/tasks` under project `trading_course`; Engram returned `unknown_project` (brand-new directory not yet registered in store). Mirror marked pending; local logbook is authoritative.
+- **L6 (final verification)**: Dual blind review + surgical fix round complete (`3b09e91`). Non-blocking follow-ups noted by judges: case-insensitive `.github.io` check in `deploy-pages.yml`, rare month-end market holiday edge case for `BMonthEnd(0)` in `05_ejecucion_alpaca.ipynb`, single-segment `..` guard in `repo.ts`, and remaining `#71717A` literals in a few lab/code components outside the W5 list. Live Chrome QA pending user enabling `chrome://inspect/#remote-debugging`.
