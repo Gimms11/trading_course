@@ -44,10 +44,10 @@ Branch: `feat/quant-etf-guide` | Delivery strategy: `single-pr` (local commits o
 
 | ID | Linked Specs | Route | Status | Description & Evidence |
 |---|---|---|---|---|
-| T1 | S1, S2, S8 | inline | in_progress | Git init, ODD logbook, scaffold Vite/Tailwind v4/Vitest, `src/types/course.ts`, `src/config/repo.ts`, TDD `quantMath.ts` + `useProgress.ts` |
-| T2 | S2, S5 | delegated (Worker A) | pending | Editorial UI shell (`AppShell`, `Sidebar`, `MobileHeader`, `Breadcrumbs`, `GlossaryDrawer`), pedagogical components, `ColabBlock`, and `pedagogy.test.tsx` |
-| T3 | S6 | delegated (Worker B) | pending | `portfolioSeries.ts` (zero look-ahead), 6 interactive labs, and `labs.test.tsx` |
-| T4 | S3, S4, S7 | delegated (Worker C) | pending | `glossary.ts`, M0–M5 modules, 6 valid Colab `.ipynb` notebooks, and `curriculumIntegrity.test.ts` |
+| T1 | S1, S2, S8 | inline | done | Repo init (`5765950`), scaffold Vite/React 19/Tailwind v4/Vitest, `types/course.ts`, `config/repo.ts`, `quantMath.ts`, `useProgress.ts`, `.env.example`, `deploy-pages.yml` (`tsc --noEmit` 0 errors, `vitest run` 10/10 passed) |
+| T2 | S2, S5 | delegated (Worker A) | in_progress | Editorial UI shell (`AppShell`, `Sidebar`, `MobileHeader`, `Breadcrumbs`, `GlossaryDrawer`), pedagogical components, `ColabBlock`, and `pedagogy.test.tsx` |
+| T3 | S6 | delegated (Worker B) | in_progress | `portfolioSeries.ts` (zero look-ahead), 6 interactive labs, and `labs.test.tsx` |
+| T4 | S3, S4, S7 | delegated (Worker C) | in_progress | `glossary.ts`, M0–M5 modules, 6 valid Colab `.ipynb` notebooks, and `curriculumIntegrity.test.ts` |
 | T5 | S1, S2, S8 | inline | pending | Integrate `src/App.tsx`, `src/main.tsx`, `.env.example`, `deploy-pages.yml`, `README.md`, run full seam verification |
 | T6 | S9 | delegated (`jd-judge-a` + `jd-judge-b`) | pending | Blind dual adversarial review over code, financial math, security, UI, and notebooks |
 | T7 | S9 | delegated (`browser`) | pending | Live Chrome QA across desktop/mobile, all 6 modules/labs, glossary, Colab links, quiz + note persistence |
@@ -59,3 +59,4 @@ Branch: `feat/quant-etf-guide` | Delivery strategy: `single-pr` (local commits o
 - **L2 (verbatim user request #2)**: `"manejo python a nivel de creación de backend en fastAPI, pero hasta ahí nomás. Hoy vamos a tirar con todo con la web, y hacer multiples depuraciones utilizando multiagentes para eso así que me gustrai darle con todo, así mismo preparar la web para subirla a un repo de github y compartirla con compañeros que quisieran aprender tambien :) mantengamos lo minimalista pero con las herramientas didacticas que se mencionan."`
 - **L3 (verbatim user request #3)**: `"con conceptos de la bolsa nada estoy en 0, ni siquiera sé que es un etf..."`
 - **L4 (environment note)**: Verified Node `v24.12.0`, npm `11.6.2`, Git `2.50.1.windows.1`, Python `3.11.9`. Language contract: English code/identifiers/commits; neutral professional Spanish educational/UI copy; warm Rioplatense Spanish chat replies.
+- **L5 (Engram mirror note)**: Attempted `mem_save` for `odd/quant-etf-guide/tasks` under project `trading_course`; Engram returned `unknown_project` (brand-new directory not yet registered in store). Mirror marked pending; local logbook is authoritative.

@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #F7F5F0;
+  --bg-sidebar: #F2EFE8;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #EFECE4;
+  --border-hairline: #E2DFD7;
+  --ink-primary: #18181B;
+  --ink-secondary: #52525B;
+  --ink-muted: #71717A;
+  --accent-forest: #1B4332;
+  --accent-forest-hover: #143326;
+  --accent-forest-soft: #EAF2EE;
+  --accent-terracotta: #9B2226;
+  --accent-terracotta-soft: #FBECEC;
+  --accent-bronze: #8C6D46;
+  --accent-slate: #475569;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    overflow-x: clip;
+  }
+}
+
+.font-serif-editorial {
+  font-family: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+}
+
+.font-sans-editorial {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-quant {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial range sliders */
+input[type="range"].quant-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: #DCD8CE;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].quant-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent-forest);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.25);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+input[type="range"].quant-slider::-webkit-slider-thumb:hover {
+  background: var(--accent-forest-hover);
+  transform: scale(1.1);
+}
+
+input[type="range"].quant-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent-forest);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.25);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+input[type="range"].quant-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent-forest);
+  outline-offset: 2px;
+}
+
+input[type="range"].quant-slider-terracotta::-webkit-slider-thumb {
+  background: var(--accent-terracotta);
+}
+
+input[type="range"].quant-slider-terracotta::-moz-range-thumb {
+  background: var(--accent-terracotta);
+}
+
+/* Keep KaTeX display formulas scrollable on narrow mobile screens */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+  margin: 0 !important;
+}
+
+.katex {
+  font-size: 1.02em;
+}
