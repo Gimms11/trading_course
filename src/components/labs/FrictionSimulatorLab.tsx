@@ -201,7 +201,7 @@ export function FrictionSimulatorLab() {
 
       <div className="h-[260px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={result.points} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+          <LineChart data={result.points} margin={{ top: 8, right: 24, left: 4, bottom: 4 }}>
             <CartesianGrid stroke="#E8E5DD" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="label"
@@ -209,6 +209,7 @@ export function FrictionSimulatorLab() {
               axisLine={{ stroke: '#E2DFD7' }}
               tickLine={false}
               interval={11}
+              padding={{ left: 8, right: 8 }}
             />
             <YAxis
               tick={{ fill: '#71717A', fontSize: 12 }}

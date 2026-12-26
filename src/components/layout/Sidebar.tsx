@@ -165,12 +165,12 @@ export function Sidebar({
         </div>
 
         {/* Module navigation */}
-        <nav aria-label="Módulos del curso" className="flex-1 overflow-y-auto px-3 py-4">
-          <p className="mb-2 px-2 font-mono-quant text-[10px] font-medium tracking-[0.14em] text-[#5C5C66] uppercase">
+        <nav aria-label="Módulos del curso" className="flex-1 overflow-y-auto px-3 py-3">
+          <p className="mb-1.5 px-2 font-mono-quant text-[10px] font-medium tracking-[0.14em] text-[#5C5C66] uppercase">
             Módulos
           </p>
 
-          <ul className="space-y-1">
+          <ul className="space-y-0.5">
             {modules.map((mod) => {
               const isActive = mod.id === activeModuleId;
               const isCompleted = completedSet.has(mod.id);
@@ -180,7 +180,7 @@ export function Sidebar({
                     type="button"
                     onClick={() => handleSelectModule(mod.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex w-full cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#1B4332] active:scale-[0.98] ${
+                    className={`flex w-full cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#1B4332] active:scale-[0.98] ${
                       isActive
                         ? 'border border-[#1B4332]/20 bg-[#FFFFFF] text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.04)]'
                         : 'border border-transparent text-[#52525B] hover:bg-[#EFECE4] hover:text-[#18181B]'
@@ -222,7 +222,7 @@ export function Sidebar({
           </ul>
 
           {/* Live glossary quick search */}
-          <div className="mt-6 border-t border-[#E2DFD7] pt-4">
+          <div className="mt-3.5 border-t border-[#E2DFD7] pt-3">
             <div className="mb-2 flex items-center justify-between px-2">
               <label
                 htmlFor={searchInputId}
