@@ -70,6 +70,13 @@ npm test
 npm run build
 ```
 
+5. Verificar los cuadernos sin conexión (Python 3.11+, idealmente en un entorno virtual). Ejecuta los seis `.ipynb` y comprueba que cada micro-reto acepta su solución y rechaza el código sin resolver y errores típicos:
+
+```bash
+pip install -r notebooks/tests/requirements.txt
+python -m pytest notebooks/tests
+```
+
 ## Publicar en GitHub y compartir con compañeros
 
 El flujo `.github/workflows/deploy-pages.yml` publica la web automáticamente en GitHub Pages y **configura sola** tanto `VITE_BASE_PATH` como `VITE_GITHUB_REPO` a partir del nombre real de tu repositorio en GitHub.
