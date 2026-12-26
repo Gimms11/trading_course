@@ -32,7 +32,8 @@ interface SpyRow {
   close: number;
   pctChange: number | null;
   rolling3: number | null;
-  shift1: number | null;
+  signal: number;
+  position: number;
   cumprod: number;
 }
 
@@ -52,17 +53,21 @@ const SPY_ROWS: SpyRow[] = SPY_SAMPLE_CLOSES.map((row, idx, arr) => {
     idx >= 2
       ? (arr[idx - 2].close + arr[idx - 1].close + row.close) / 3
       : null;
-  const shift1 = prevClose;
+  const signal = rolling3 !== null && row.close > rolling3 ? 1 : 0;
   const cumprod = row.close / arr[0].close;
   return {
     day: row.day,
     close: row.close,
     pctChange,
     rolling3,
-    shift1,
+    signal,
+    position: 0,
     cumprod,
   };
-});
+}).map((row, idx, arr) => ({
+  ...row,
+  position: idx > 0 ? arr[idx - 1].signal : 0,
+}));
 
 interface PandasMeta {
   id: PandasOperation;
@@ -93,10 +98,11 @@ const PANDAS_OPERATIONS: PandasMeta[] = [
   {
     id: 'shift',
     label: '.shift(1)',
-    snippet: "df['signal_exec'] = df['close'].shift(1)",
+    snippet:
+      "df['senal_t'] = (df['close'] > df['sma_3']).astype(int); df['pos_t'] = df['senal_t'].shift(1).fillna(0).astype(int)",
     explanation:
-      'Desplaza la serie un período hacia adelante para ejecutar la señal de ayer con el precio de hoy. Es la regla central contra el sesgo de anticipación (look-ahead bias).',
-    columnHeader: 'close_t-1',
+      'Calcula una señal binaria al cierre del día t y la desplaza un período hacia adelante para definir la posición ejecutable en t+1 (pos_t). Así evitas operar con información que todavía no existía.',
+    columnHeader: 'pos_t',
     badge: 'Regla anti-look-ahead',
   },
   {
@@ -384,6 +390,21 @@ export function CompoundAndPandasLab() {
             reducen la tasa compuesta efectiva en el término{' '}
             <span className="font-mono-quant">−σ²/2</span> para cualquier horizonte.
           </p>
+
+          <div className="rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
+            <p className="mb-1.5 font-semibold text-[#18181B]">Experimenta en 60 segundos</p>
+            <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+              <li>
+                Compara <strong className="text-[#18181B]">Bono estable</strong> vs{' '}
+                <strong className="text-[#18181B]">Activo volátil</strong> y observa cómo un mayor
+                retorno medio puede rendir menos por el arrastre de varianza.
+              </li>
+              <li>
+                Sube el horizonte a <span className="font-mono-quant text-[#18181B]">25 años</span>{' '}
+                con volatilidad alta para medir la brecha acumulada entre ambas curvas.
+              </li>
+            </ul>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">
@@ -426,7 +447,7 @@ export function CompoundAndPandasLab() {
           </div>
 
           <div className="overflow-x-auto rounded-lg border border-[#E2DFD7]">
-            <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[620px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#E2DFD7] bg-[#F7F5F0] text-[#52525B]">
                   <th className="px-3 py-2.5 font-medium">Sesión</th>
@@ -447,10 +468,17 @@ export function CompoundAndPandasLab() {
                   </th>
                   <th
                     className={`px-3 py-2.5 text-right font-mono-quant font-medium ${
+                      activeOp === 'shift' ? 'bg-[#F4EFE6] text-[#6B502F]' : ''
+                    }`}
+                  >
+                    senal_t
+                  </th>
+                  <th
+                    className={`px-3 py-2.5 text-right font-mono-quant font-medium ${
                       activeOp === 'shift' ? 'bg-[#EAF2EE] text-[#1B4332]' : ''
                     }`}
                   >
-                    close_t-1
+                    pos_t
                   </th>
                   <th
                     className={`px-3 py-2.5 text-right font-mono-quant font-medium ${
@@ -491,11 +519,20 @@ export function CompoundAndPandasLab() {
                     <td
                       className={`font-mono-quant px-3 py-2 text-right ${
                         activeOp === 'shift'
+                          ? 'bg-[#F4EFE6]/70 font-semibold text-[#6B502F]'
+                          : 'text-[#52525B]'
+                      }`}
+                    >
+                      {row.signal}
+                    </td>
+                    <td
+                      className={`font-mono-quant px-3 py-2 text-right ${
+                        activeOp === 'shift'
                           ? 'bg-[#EAF2EE]/70 font-semibold text-[#1B4332]'
                           : 'text-[#52525B]'
                       }`}
                     >
-                      {row.shift1 === null ? 'NaN' : `$${row.shift1.toFixed(2)}`}
+                      {row.position}
                     </td>
                     <td
                       className={`font-mono-quant px-3 py-2 text-right ${
@@ -510,6 +547,23 @@ export function CompoundAndPandasLab() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
+            <p className="mb-1.5 font-semibold text-[#18181B]">Experimenta en 60 segundos</p>
+            <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+              <li>
+                Inspecciona el <strong className="text-[#18181B]">Día 4</strong>: es la primera
+                sesión con <span className="font-mono-quant text-[#18181B]">senal_t = 1</span>,
+                pero <span className="font-mono-quant text-[#18181B]">pos_t</span> sigue en{' '}
+                <span className="font-mono-quant text-[#18181B]">0</span> hasta el Día 5.
+              </li>
+              <li>
+                Pulsa <span className="font-mono-quant text-[#18181B]">.rolling(3).mean()</span> y
+                verifica por qué las dos primeras filas devuelven{' '}
+                <span className="font-mono-quant text-[#18181B]">NaN</span>.
+              </li>
+            </ul>
           </div>
         </div>
       )}

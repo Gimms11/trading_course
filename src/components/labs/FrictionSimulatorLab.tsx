@@ -99,7 +99,9 @@ export function FrictionSimulatorLab() {
             onChange={(e) => setSlippageBps(Number(e.target.value))}
             className="quant-slider quant-slider-terracotta w-full"
           />
-          <p className="mt-1 text-[11px] text-[#71717A]">100 bps = 1.00% de costo por rotación.</p>
+          <p className="mt-1 text-[11px] text-[#71717A]">
+            100 bps = 1.00% por tramo de rotación (round-trip = 2×).
+          </p>
         </div>
 
         <div>
@@ -240,21 +242,49 @@ export function FrictionSimulatorLab() {
         </ResponsiveContainer>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
-        <span>
-          Rotación anual estimada:{' '}
-          <strong className="font-mono-quant text-[#18181B]">
-            {result.annualTurnoverPct.toFixed(0)}%
-          </strong>{' '}
-          ({result.annualTrades} órdenes/año)
-        </span>
-        <span>
-          Capital final neto:{' '}
-          <strong className="font-mono-quant text-[#18181B]">
-            {formatUsd(result.finalNetEquity)}
-          </strong>{' '}
-          vs {formatUsd(result.finalGrossEquity)} bruto
-        </span>
+      <div className="space-y-1.5 rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Rotación anual estimada:{' '}
+            <strong className="font-mono-quant text-[#18181B]">
+              {result.annualTurnoverPct.toFixed(0)}%
+            </strong>{' '}
+            ({result.annualTrades} órdenes/año)
+          </span>
+          <span>
+            Capital final neto:{' '}
+            <strong className="font-mono-quant text-[#18181B]">
+              {formatUsd(result.finalNetEquity)}
+            </strong>{' '}
+            vs {formatUsd(result.finalGrossEquity)} bruto
+          </span>
+        </div>
+        <p className="border-t border-[#E2DFD7] pt-1.5 text-[11px] leading-relaxed text-[#71717A]">
+          El slippage se descuenta <strong className="text-[#52525B]">por tramo de rotación</strong>{' '}
+          (consistente con M3–M4:{' '}
+          <span className="font-mono-quant text-[#52525B]">
+            leg_turnover = sum(|Δw|) = 2 × one_way_turnover
+          </span>
+          ). Un viaje completo (<em>round-trip</em>: venta + compra) paga el doble de bps sobre el
+          capital rotado.
+        </p>
+      </div>
+
+      <div className="rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
+        <p className="mb-1.5 font-semibold text-[#18181B]">Experimenta en 60 segundos</p>
+        <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+          <li>
+            Compara <strong className="text-[#18181B]">Diario</strong> vs{' '}
+            <strong className="text-[#18181B]">Mensual</strong> con{' '}
+            <span className="font-mono-quant text-[#18181B]">10 bps</span> y observa cómo el costo
+            de rotación erosiona el Sharpe.
+          </li>
+          <li>
+            Cambia el capital de <span className="font-mono-quant text-[#18181B]">$5,000</span> a{' '}
+            <span className="font-mono-quant text-[#18181B]">$50,000</span> y verifica por qué la
+            comisión fija pesa menos en cuentas mayores.
+          </li>
+        </ul>
       </div>
     </div>
   );

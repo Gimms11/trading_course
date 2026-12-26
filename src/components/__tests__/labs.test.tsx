@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ALL_TICKERS,
@@ -122,6 +122,60 @@ describe('portfolioSeries dataset and anti-look-ahead backtest', () => {
     }
   });
 
+  it('enforces Top 2 -> filter -> SHY without promoting #3 when #2 fails the trend filter', () => {
+    const monthlyMoves: Record<string, number[]> = {
+      // #1: SPY steadily rises (+34.0% over 6m), passes abs & trend.
+      SPY: [0, 0, 0, 0, 0, 0, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.01],
+      // #2: QQQ surges early then pulls back below SMA10 (+23.9% over 6m): passes abs, fails trend.
+      QQQ: [0, 0, 0, 0, 0, 0, 0.4, 0.1, -0.02, -0.04, -0.05, -0.1, 0.01],
+      // #3: GLD steadily rises (+19.4% over 6m), passes abs & trend, MUST NOT be promoted.
+      GLD: [0, 0, 0, 0, 0, 0, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.01],
+      EFA: Array(13).fill(0),
+      TLT: Array(13).fill(0),
+      SHY: Array(13).fill(0),
+    };
+
+    const syntheticDataset: MonthlyReturnRow[] = Array.from({ length: 13 }, (_, idx) => ({
+      date: `2021-${String((idx % 12) + 1).padStart(2, '0')}`,
+      returns: {
+        SPY: monthlyMoves.SPY[idx],
+        QQQ: monthlyMoves.QQQ[idx],
+        EFA: monthlyMoves.EFA[idx],
+        TLT: monthlyMoves.TLT[idx],
+        GLD: monthlyMoves.GLD[idx],
+        SHY: monthlyMoves.SHY[idx],
+      },
+    }));
+
+    const withTrend = runMomentumBacktest(
+      {
+        lookbackMonths: 6,
+        useTrendFilter: true,
+        sizing: 'equal-weight',
+      },
+      syntheticDataset,
+    );
+
+    expect(withTrend.points).toHaveLength(1);
+    expect(withTrend.points[0].holdingsLabel).toBe('SPY 50% / SHY 50%');
+    expect(withTrend.points[0].holdingsLabel).not.toContain('GLD');
+    expect(withTrend.points[0].holdingsLabel).not.toContain('QQQ');
+    expect(withTrend.monthsInCashPct).toBe(50);
+
+    // Without the trend filter, #2 (QQQ) passes absolute momentum and fills the second slot.
+    const withoutTrend = runMomentumBacktest(
+      {
+        lookbackMonths: 6,
+        useTrendFilter: false,
+        sizing: 'equal-weight',
+      },
+      syntheticDataset,
+    );
+
+    expect(withoutTrend.points[0].holdingsLabel).toBe('SPY 50% / QQQ 50%');
+    expect(withoutTrend.monthsInCashPct).toBe(0);
+  });
+
   it('produces valid metrics and underwater curves for all parameter combinations', () => {
     for (const lookbackMonths of [3, 6, 12] as const) {
       const result = runMomentumBacktest({
@@ -139,23 +193,53 @@ describe('portfolioSeries dataset and anti-look-ahead backtest', () => {
 });
 
 describe('Interactive Quant Labs', () => {
-  it('renders CompoundAndPandasLab, adjusts sliders, and switches to Pandas tab', () => {
+  it('renders CompoundAndPandasLab, adjusts sliders, shifts binary signal, and exposes aria-pressed', () => {
     render(
       <LabRenderer labId="m0-compound-pandas" checklist={{}} onToggleChecklist={() => {}} />,
     );
 
     expect(screen.getByText('Capital sin volatilidad')).toBeInTheDocument();
+    expect(screen.getByText('Experimenta en 60 segundos')).toBeInTheDocument();
     const volSlider = screen.getByLabelText('Volatilidad anual');
     fireEvent.change(volSlider, { target: { value: '30' } });
     expect(screen.getByText('30%')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Pandas paso a paso' }));
     expect(screen.getByText('Regla anti-look-ahead')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '.rolling(3).mean()' }));
+
+    const pctBtn = screen.getByRole('button', { name: '.pct_change()' });
+    const rollingBtn = screen.getByRole('button', { name: '.rolling(3).mean()' });
+    const shiftBtn = screen.getByRole('button', { name: '.shift(1)' });
+    const cumprodBtn = screen.getByRole('button', { name: '(1 + ret).cumprod()' });
+
+    expect(shiftBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(pctBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(rollingBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(cumprodBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // Verify .shift(1) shifts the binary signal (senal_t -> pos_t), not raw close.
+    expect(screen.getByText(/df\['senal_t'\]/)).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'senal_t' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'pos_t' })).toBeInTheDocument();
+
+    // First day where senal_t = 1 (Día 4) must still have pos_t = 0.
+    const table = within(screen.getByRole('table'));
+    const day4Cells = table.getByText('Día 4').closest('tr')?.querySelectorAll('td');
+    expect(day4Cells?.[4].textContent).toBe('1');
+    expect(day4Cells?.[5].textContent).toBe('0');
+
+    // Next day (Día 5) executes Día 4's signal: pos_t = 1 even though senal_t = 0.
+    const day5Cells = table.getByText('Día 5').closest('tr')?.querySelectorAll('td');
+    expect(day5Cells?.[4].textContent).toBe('0');
+    expect(day5Cells?.[5].textContent).toBe('1');
+
+    fireEvent.click(rollingBtn);
+    expect(rollingBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(shiftBtn).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText("df['sma_3'] = df['close'].rolling(3).mean()")).toBeInTheDocument();
   });
 
-  it('renders ReturnsComparatorLab and updates metrics when presets or sliders change', () => {
+  it('renders ReturnsComparatorLab and updates metrics including the -50% / +100% breakeven preset', () => {
     render(
       <LabRenderer labId="m1-returns-comparator" checklist={{}} onToggleChecklist={() => {}} />,
     );
@@ -163,15 +247,21 @@ describe('Interactive Quant Labs', () => {
     expect(screen.getByText('Suma ingenua')).toBeInTheDocument();
     expect(screen.getByText('$7,500')).toBeInTheDocument(); // +50% and -50% on $10,000
 
+    fireEvent.click(screen.getByRole('button', { name: '−50% y +100%' }));
+    expect(screen.getByText('Capital final').nextElementSibling?.textContent).toBe('$10,000');
+    expect(screen.getByText('Retorno compuesto real').nextElementSibling?.textContent).toBe('0.00%');
+
     fireEvent.click(screen.getByRole('button', { name: '+20% y +20%' }));
     expect(screen.getByText('$14,400')).toBeInTheDocument();
 
     const move1Slider = screen.getByLabelText('Movimiento 1');
+    expect(move1Slider).toHaveAttribute('max', '100');
+    expect(screen.getByLabelText('Movimiento 2')).toHaveAttribute('max', '100');
     fireEvent.change(move1Slider, { target: { value: '10' } });
     expect(screen.getByText('+10%')).toBeInTheDocument();
   });
 
-  it('renders DrawdownRecoveryLab and reacts to quick buttons and slider changes', () => {
+  it('renders DrawdownRecoveryLab with historical anchors and reacts to slider changes', () => {
     render(
       <LabRenderer labId="m2-drawdown-recovery" checklist={{}} onToggleChecklist={() => {}} />,
     );
@@ -179,18 +269,24 @@ describe('Interactive Quant Labs', () => {
     // Default -50% requires +100.0%
     expect(screen.getAllByText('+100.0%').length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole('button', { name: '−75%' }));
-    expect(screen.getAllByText('+300.0%').length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole('button', { name: '−34% · COVID 2020' }));
+    expect(screen.getByText('Ganancia requerida').nextElementSibling?.textContent).toBe('+51.5%');
+
+    fireEvent.click(screen.getByRole('button', { name: '−80% · QQQ 2000' }));
+    expect(screen.getAllByText('+400.0%').length).toBeGreaterThanOrEqual(1);
 
     const ddSlider = screen.getByLabelText('Caída (Drawdown)');
     fireEvent.change(ddSlider, { target: { value: '20' } });
     expect(screen.getAllByText('+25.0%').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renders FrictionSimulatorLab and updates drag when frequency and slippage change', () => {
+  it('renders FrictionSimulatorLab, clarifies leg vs round-trip slippage, and updates drag', () => {
     render(
       <LabRenderer labId="m3-friction-simulator" checklist={{}} onToggleChecklist={() => {}} />,
     );
+
+    expect(screen.getByText(/leg_turnover = sum\(\|Δw\|\) = 2 × one_way_turnover/i)).toBeInTheDocument();
+    expect(screen.getByText('Experimenta en 60 segundos')).toBeInTheDocument();
 
     const initialDragText = screen.getByText('Arrastre anual (bps)').nextElementSibling?.textContent;
     fireEvent.click(screen.getByRole('button', { name: 'Diario' }));
@@ -201,11 +297,14 @@ describe('Interactive Quant Labs', () => {
     expect(updatedDragText).not.toBe(initialDragText);
   });
 
-  it('renders PortfolioExplorerLab and switches lookback from 3m to 12m and trend filter', () => {
+  it('renders PortfolioExplorerLab with unified rule badge and switches lookback/trend filter', () => {
     render(
       <LabRenderer labId="m4-portfolio-explorer" checklist={{}} onToggleChecklist={() => {}} />,
     );
 
+    expect(
+      screen.getByText('Top 2 por momentum → cada slot rechazado pasa a SHY'),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(/Serie mensual estilizada precalculada \(2015–2024\)/i),
     ).toBeInTheDocument();
@@ -230,11 +329,12 @@ describe('Interactive Quant Labs', () => {
     expect(cash3m).not.toBe(cash12mOffText);
   });
 
-  it('renders PreFlightChecklistLab with 15 items and updates status badges on toggle', () => {
+  it('renders PreFlightChecklistLab with 15 items, verify hints, and updates status badges on toggle', () => {
     render(<ChecklistHarness />);
 
     const checkboxes = screen.getAllByRole('checkbox');
     expect(checkboxes).toHaveLength(15);
+    expect(screen.getAllByText(/Cómo verificar:/i)).toHaveLength(15);
     expect(screen.getByText('En revisión')).toBeInTheDocument();
 
     for (let i = 0; i < 11; i++) {

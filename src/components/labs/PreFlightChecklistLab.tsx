@@ -31,6 +31,7 @@ async function copyTextSafely(text: string): Promise<boolean> {
 interface ChecklistItem {
   id: string;
   label: string;
+  verifyHint: string;
 }
 
 interface ChecklistCategory {
@@ -42,41 +43,101 @@ const CHECKLIST_CATEGORIES: ChecklistCategory[] = [
   {
     title: 'Datos e integridad',
     items: [
-      { id: 'data-adjusted', label: 'Precios descargados con ajuste por dividendos y splits (auto_adjust=True).' },
-      { id: 'data-missing', label: 'Valores nulos, duplicados y feriados de mercado auditados sin relleno futuro.' },
-      { id: 'data-timezone', label: 'Zona horaria unificada (UTC o America/New_York) en todo el pipeline.' },
+      {
+        id: 'data-adjusted',
+        label: 'Precios descargados con ajuste por dividendos y splits (auto_adjust=True).',
+        verifyHint: 'Cuaderno 01 · auto_adjust=True (close vs adj close)',
+      },
+      {
+        id: 'data-missing',
+        label: 'Valores nulos, duplicados y feriados de mercado auditados sin relleno futuro.',
+        verifyHint: 'Cuaderno 01 · auditoría de saltos y nulos',
+      },
+      {
+        id: 'data-timezone',
+        label: 'Zona horaria unificada (UTC o America/New_York) en todo el pipeline.',
+        verifyHint: 'Cuaderno 01 · índice datetime unificado',
+      },
     ],
   },
   {
     title: 'Rigor estadístico',
     items: [
-      { id: 'stat-shift', label: 'Señales desplazadas estrictamente con .shift(1) para eliminar look-ahead bias.' },
-      { id: 'stat-sample', label: 'Horizonte mínimo de prueba que incluya al menos un ciclo alcista y una caída.' },
-      { id: 'stat-params', label: 'Pocos parámetros libres con lógica económica clara (evitar sobreajuste).' },
+      {
+        id: 'stat-shift',
+        label: 'Señales desplazadas estrictamente con .shift(1) para eliminar look-ahead bias.',
+        verifyHint: 'Cuaderno 03 · assert anti-look-ahead',
+      },
+      {
+        id: 'stat-sample',
+        label: 'Horizonte mínimo de prueba que incluya al menos un ciclo alcista y una caída.',
+        verifyHint: 'Cuaderno 04 · 2006–2025 (regímenes completos)',
+      },
+      {
+        id: 'stat-params',
+        label: 'Pocos parámetros libres con lógica económica clara (evitar sobreajuste).',
+        verifyHint: 'Cuaderno 04 · regla fija Top 2 → filtro → SHY',
+      },
     ],
   },
   {
     title: 'Fricción y costos',
     items: [
-      { id: 'cost-slippage', label: 'Slippage realista incluido por cada operación (mínimo 5–10 bps en ETFs líquidos).' },
-      { id: 'cost-commissions', label: 'Comisiones, spread bid-ask y rotación anual estimados sobre la curva neta.' },
-      { id: 'cost-cash', label: 'Rendimiento realista asignado al capital en espera o bono corto (SHY).' },
+      {
+        id: 'cost-slippage',
+        label: 'Slippage realista incluido por cada operación (mínimo 5–10 bps en ETFs líquidos).',
+        verifyHint: 'Cuaderno 03 · sensibilidad 5–10 bps por tramo',
+      },
+      {
+        id: 'cost-commissions',
+        label: 'Comisiones, spread bid-ask y rotación anual estimados sobre la curva neta.',
+        verifyHint: 'Cuaderno 03 · leg_turnover = sum(|Δw|)',
+      },
+      {
+        id: 'cost-cash',
+        label: 'Rendimiento realista asignado al capital en espera o bono corto (SHY).',
+        verifyHint: 'Cuaderno 04 · serie real SHY / FRED DTB3',
+      },
     ],
   },
   {
     title: 'Validación Out-of-Sample',
     items: [
-      { id: 'oos-split', label: 'Separación estricta entre conjunto de diseño (In-Sample) y evaluación final (OOS).' },
-      { id: 'oos-walkforward', label: 'Estabilidad verificada mediante ventanas deslizantes (Walk-Forward).' },
-      { id: 'oos-sensitivity', label: 'Sensibilidad probada en parámetros vecinos (ej. 5m, 6m, 7m) sin colapsos bruscos.' },
+      {
+        id: 'oos-split',
+        label: 'Separación estricta entre conjunto de diseño (In-Sample) y evaluación final (OOS).',
+        verifyHint: 'Cuaderno 05 · corte In-Sample vs OOS',
+      },
+      {
+        id: 'oos-walkforward',
+        label: 'Estabilidad verificada mediante ventanas deslizantes (Walk-Forward).',
+        verifyHint: 'Cuaderno 05 · Walk-Forward',
+      },
+      {
+        id: 'oos-sensitivity',
+        label: 'Sensibilidad probada en parámetros vecinos (ej. 5m, 6m, 7m) sin colapsos bruscos.',
+        verifyHint: 'Cuaderno 05 · sensibilidad de lookback',
+      },
     ],
   },
   {
     title: 'Ejecución y seguridad API',
     items: [
-      { id: 'exec-paper', label: 'Endpoint configurado en Paper Trading (paper=True) con modo DRY_RUN=True inicial.' },
-      { id: 'exec-secrets', label: 'Claves API cargadas exclusivamente desde variables de entorno o secretos.' },
-      { id: 'exec-killswitch', label: 'Límites de posición, idempotencia de órdenes y parada de emergencia documentados.' },
+      {
+        id: 'exec-paper',
+        label: 'Endpoint configurado en Paper Trading (paper=True) con modo DRY_RUN=True inicial.',
+        verifyHint: 'Cuaderno 05 · paper=True y DRY_RUN=True',
+      },
+      {
+        id: 'exec-secrets',
+        label: 'Claves API cargadas exclusivamente desde variables de entorno o secretos.',
+        verifyHint: 'Cuaderno 05 · variables de entorno / secretos',
+      },
+      {
+        id: 'exec-killswitch',
+        label: 'Límites de posición, idempotencia de órdenes y parada de emergencia documentados.',
+        verifyHint: 'Cuaderno 05 · mock idempotente',
+      },
     ],
   },
 ];
@@ -216,9 +277,14 @@ export function PreFlightChecklistLab({ checkedMap, onToggle }: PreFlightCheckli
                         onChange={() => onToggle(item.id)}
                         className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#C9C4B8] accent-[#1B4332]"
                       />
-                      <span className={checked ? 'text-[#52525B] line-through' : ''}>
-                        {item.label}
-                      </span>
+                      <div className="space-y-0.5">
+                        <span className={`block ${checked ? 'text-[#52525B] line-through' : ''}`}>
+                          {item.label}
+                        </span>
+                        <span className="font-mono-quant block text-[11px] text-[#71717A]">
+                          Cómo verificar: {item.verifyHint}
+                        </span>
+                      </div>
                     </label>
                   );
                 })}

@@ -11,7 +11,12 @@ import {
 } from 'recharts';
 import { buildDrawdownCurve, calculateDrawdownRecovery } from '../../lib/quantMath';
 
-const QUICK_DRAWDOWNS = [10, 25, 50, 75];
+const QUICK_DRAWDOWNS = [
+  { value: 25, label: '−25% · SPY 2022' },
+  { value: 34, label: '−34% · COVID 2020' },
+  { value: 55, label: '−55% · GFC 2008' },
+  { value: 80, label: '−80% · QQQ 2000' },
+];
 const TABLE_DRAWDOWNS = [10, 20, 30, 50, 75, 80];
 
 function formatUsd(value: number): string {
@@ -66,24 +71,24 @@ export function DrawdownRecoveryLab() {
           type="range"
           min={5}
           max={85}
-          step={5}
+          step={1}
           value={drawdownPct}
           onChange={(e) => setDrawdownPct(Number(e.target.value))}
           className="quant-slider quant-slider-terracotta w-full"
         />
         <div className="mt-3 flex flex-wrap gap-2">
-          {QUICK_DRAWDOWNS.map((val) => (
+          {QUICK_DRAWDOWNS.map((preset) => (
             <button
-              key={val}
+              key={preset.value}
               type="button"
-              onClick={() => setDrawdownPct(val)}
+              onClick={() => setDrawdownPct(preset.value)}
               className={`font-mono-quant rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                drawdownPct === val
+                drawdownPct === preset.value
                   ? 'border-[#9B2226] bg-[#FBECEC] text-[#9B2226]'
                   : 'border-[#E2DFD7] bg-white text-[#52525B] hover:border-[#C9C4B8] hover:text-[#18181B]'
               }`}
             >
-              −{val}%
+              {preset.label}
             </button>
           ))}
         </div>
@@ -205,6 +210,21 @@ export function DrawdownRecoveryLab() {
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
+        <p className="mb-1.5 font-semibold text-[#18181B]">Experimenta en 60 segundos</p>
+        <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+          <li>
+            Salta de <strong className="text-[#18181B]">−25% · SPY 2022</strong> a{' '}
+            <strong className="text-[#18181B]">−55% · GFC 2008</strong>: la caída se multiplica por
+            2.2, pero la ganancia requerida casi se cuadruplica.
+          </li>
+          <li>
+            Pulsa <strong className="text-[#18181B]">−80% · QQQ 2000</strong> y revisa cuántos años
+            toma recuperar al <span className="font-mono-quant text-[#18181B]">8%</span> CAGR.
+          </li>
+        </ul>
       </div>
     </div>
   );

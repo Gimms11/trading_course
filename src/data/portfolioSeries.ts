@@ -248,11 +248,14 @@ function buildPriceIndexSeries(data: MonthlyReturnRow[]): Record<AssetTicker, nu
 /**
  * Runs the stylized Dual Momentum ETF rotation backtest with STRICT anti-look-ahead discipline.
  *
- * At month `t`:
+ * Unified M4 rule (`Top 2 → filtro → SHY`) at month `t`:
  * - Momentum return is computed strictly from close[t - 1 - lookbackMonths] to close[t - 1].
- * - Absolute momentum (`momentumReturn > shyMomentum`, both through end of month t - 1) is ALWAYS active.
- * - Trend filter (`close[t - 1] > SMA_10_months[t - 1]`) is toggled independently by `useTrendFilter`.
- * - Volatility is computed over the 6 trailing monthly returns ending at t - 1.
+ * - First rank the 5 risk ETFs by trailing momentum and select the Top 2 slots.
+ * - Then filter each of those 2 slots independently:
+ *   - Absolute momentum (`momentumReturn > shyMomentum`, through end of month t - 1) is ALWAYS active.
+ *   - Trend filter (`close[t - 1] > SMA_10_months[t - 1]`) is toggled independently by `useTrendFilter`.
+ * - Allocation: 2 pass → inverse-vol (6m trailing returns through t - 1) or 50/50 equal weight;
+ *   1 passes → 50% passing ETF + 50% SHY (NEVER promote #3); 0 pass → 100% SHY.
  * - Resulting weights are applied to month `t`'s return, net of 5 bps per turnover leg.
  */
 export function runMomentumBacktest(
@@ -306,12 +309,12 @@ export function runMomentumBacktest(
       return { ticker, momentumReturn, passesAbs, passesTrend, vol };
     });
 
-    const eligible = scored.filter(
-      (item) => item.passesAbs && (!useTrendFilter || item.passesTrend),
-    );
-    const selected = [...eligible]
+    const top2 = [...scored]
       .sort((a, b) => b.momentumReturn - a.momentumReturn)
       .slice(0, 2);
+    const selected = top2.filter(
+      (item) => item.passesAbs && (!useTrendFilter || item.passesTrend),
+    );
 
     const targetWeights = emptyWeights();
     if (selected.length === 0) {

@@ -135,6 +135,13 @@ export function PortfolioExplorerLab() {
 
   return (
     <div className="space-y-5 rounded-xl border border-[#E2DFD7] bg-white p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center rounded-full border border-[#1B4332]/25 bg-[#EAF2EE] px-3 py-1 font-mono-quant text-[11px] font-medium text-[#1B4332]">
+          Top 2 por momentum → cada slot rechazado pasa a SHY
+        </span>
+        <span className="text-[11px] text-[#71717A]">Nunca se promueve el #3</span>
+      </div>
+
       <div className="grid gap-4 rounded-lg bg-[#F4F2EC] p-4 sm:grid-cols-3">
         <div>
           <p className="mb-2 text-xs font-medium text-[#52525B]">Ventana de momentum</p>
@@ -362,6 +369,27 @@ export function PortfolioExplorerLab() {
         exploración interactiva sin sesgo de anticipación. El Cuaderno 04 ejecuta la estrategia
         sobre datos históricos reales.
       </p>
+
+      <div className="rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
+        <p className="mb-1.5 font-semibold text-[#18181B]">Experimenta en 60 segundos</p>
+        <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+          <li>
+            Alterna entre <span className="font-mono-quant text-[#18181B]">3m</span> y{' '}
+            <span className="font-mono-quant text-[#18181B]">12m</span>: nota el equilibrio entre
+            rotación anual, caída máxima y <span className="font-mono-quant">% en SHY</span>.
+          </li>
+          <li>
+            Desactiva el filtro <strong className="text-[#18181B]">SMA 10m</strong> y compara la
+            profundidad del drawdown en <span className="font-mono-quant text-[#18181B]">2022</span>{' '}
+            (el filtro absoluto contra SHY sigue activo).
+          </li>
+          <li>
+            Cambia entre <strong className="text-[#18181B]">Volatilidad inversa</strong> y{' '}
+            <strong className="text-[#18181B]">Pesos iguales</strong> para ver su impacto en la
+            volatilidad anual del portafolio.
+          </li>
+        </ul>
+      </div>
     </div>
   );
 }

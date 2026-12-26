@@ -21,6 +21,7 @@ interface MovePreset {
 
 const PRESETS: MovePreset[] = [
   { id: 'fifty', label: '+50% y −50%', move1: 50, move2: -50 },
+  { id: 'breakeven', label: '−50% y +100%', move1: -50, move2: 100 },
   { id: 'ten', label: '+10% y −10%', move1: 10, move2: -10 },
   { id: 'twenty', label: '+20% y +20%', move1: 20, move2: 20 },
 ];
@@ -137,7 +138,7 @@ export function ReturnsComparatorLab() {
             id="m1-move1"
             type="range"
             min={-50}
-            max={50}
+            max={100}
             step={5}
             value={move1Pct}
             onChange={(e) => setMove1Pct(Number(e.target.value))}
@@ -162,7 +163,7 @@ export function ReturnsComparatorLab() {
             id="m1-move2"
             type="range"
             min={-50}
-            max={50}
+            max={100}
             step={5}
             value={move2Pct}
             onChange={(e) => setMove2Pct(Number(e.target.value))}
@@ -245,6 +246,22 @@ export function ReturnsComparatorLab() {
           {formatSignedPct(comparison.log2Pct)} = {formatSignedPct(comparison.logSumPct)}
         </span>
         , y al exponenciar recuperan el capital real ({formatUsd(comparison.finalCapital)}).
+      </div>
+
+      <div className="rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
+        <p className="mb-1.5 font-semibold text-[#18181B]">Experimenta en 60 segundos</p>
+        <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+          <li>
+            Pulsa <strong className="text-[#18181B]">−50% y +100%</strong>: la suma ingenua marca{' '}
+            <span className="font-mono-quant text-[#18181B]">+50.00%</span>, pero la suma
+            logarítmica y el capital real vuelven exactamente a{' '}
+            <span className="font-mono-quant text-[#18181B]">$10,000</span>.
+          </li>
+          <li>
+            Invierte el orden (por ejemplo <span className="font-mono-quant">+100% y −50%</span>) y
+            comprueba que la capitalización compuesta es conmutativa.
+          </li>
+        </ul>
       </div>
     </div>
   );
