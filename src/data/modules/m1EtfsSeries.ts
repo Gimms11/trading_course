@@ -71,7 +71,7 @@ export const m1EtfsSeries: CourseModule = {
           type: 'callout',
           variant: 'warning',
           title: 'Por qué los bonos (TLT, SHY) requieren especialmente precio ajustado',
-          text: 'Gran parte del retorno histórico de los ETFs de renta fija como `TLT` y `SHY` proviene de sus distribuciones mensuales de intereses, no de la subida del precio nominal. En nuestro snapshot real del `2005-01-03` (`notebooks/data/etf_close_vs_adj_2005_2025.csv`), `TLT` cerró en **88.74** sin ajustar frente a **43.0101** en precio ajustado: ignorar esa diferencia arruinaría el [[term:dual-momentum|Dual Momentum]].',
+          text: 'Gran parte del retorno histórico de los ETFs de renta fija como `TLT` y `SHY` proviene de sus distribuciones mensuales de intereses, no de la subida del precio nominal. En nuestro snapshot real del `2005-01-03` (`notebooks/data/etf_close_vs_adj_2005_2025.csv`), `TLT` cerró en **$88.74** sin ajustar frente a **$43.01** (`43.0101`) en `Adj Close`: el precio ajustado es **menor** en fechas pasadas porque se ancla al precio actual y se descuenta hacia atrás por cada dividendo o split histórico para que la variación porcentual refleje el retorno total. Ignorar esa diferencia arruinaría el [[term:dual-momentum|Dual Momentum]].',
         },
       ],
     },

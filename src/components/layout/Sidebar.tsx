@@ -212,7 +212,7 @@ export function Sidebar({
                       </span>
                       <span className="mt-0.5 inline-flex items-center gap-1 font-mono-quant text-[10px] text-[#5C5C66] tabular-nums">
                         <Clock className="h-2.5 w-2.5" aria-hidden="true" />
-                        {mod.readingMinutes} min
+                        {mod.readingMinutes} min lectura
                       </span>
                     </span>
 

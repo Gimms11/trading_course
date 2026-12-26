@@ -35,6 +35,15 @@ Los cuadernos priorizan datos reales y cuentan con respaldo local versionado en 
 | Tasas del Tesoro (FRED) | [`notebooks/data/fred_dtb3_dgs20_2005_2025.csv`](notebooks/data/fred_dtb3_dgs20_2005_2025.csv) | `2005-01-03` – `2025-12-31` (`5,253` filas) | Series abiertas de la Fed de St. Louis: `DTB3` (T-Bill 3 meses) y `DGS20` (Tesoro 20 años) |
 | Factor Momentum (Kenneth French) | [Kenneth French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | `1927+` (histórico mensual) | Evidencia académica de largo plazo sobre el factor *momentum* fuera del periodo ETF |
 
+> **Respaldo Tier 3 (GitHub Raw) en Google Colab:** los cuadernos intentan primero descargar datos en vivo (`yfinance` / FRED), luego buscan `notebooks/data/` en el disco local y, como tercer nivel, recurren a `raw.githubusercontent.com`. Ese respaldo Tier 3 **requiere un repositorio público** y se configura con:
+>
+> ```python
+> import os
+> os.environ["QUANT_ETF_GITHUB_REPO"] = "tu-usuario/tu-repo"
+> ```
+>
+> Si tu repositorio es **privado**, sube o clona la carpeta `notebooks/data/` directamente en el entorno de Colab antes de ejecutar las celdas.
+
 ## Desarrollo local y validación
 
 1. Instalar dependencias y levantar la web en modo desarrollo:
@@ -65,7 +74,7 @@ npm run build
 
 El flujo `.github/workflows/deploy-pages.yml` publica la web automáticamente en GitHub Pages y **configura sola** tanto `VITE_BASE_PATH` como `VITE_GITHUB_REPO` a partir del nombre real de tu repositorio en GitHub.
 
-1. Sube este proyecto a un repositorio de GitHub (público o privado; para Colab con repos privados solo se requiere tener sesión iniciada en GitHub).
+1. Sube este proyecto a un repositorio de GitHub (público o privado; abrir los `.ipynb` desde repos privados en Colab solo requiere sesión iniciada en GitHub, pero el respaldo CSV Tier 3 por `raw.githubusercontent.com` requiere repo **público** —en repos privados, sube o clona `notebooks/data/` en Colab).
 2. En el repositorio, ve a **Settings → Pages → Build and deployment** y elige **Source: GitHub Actions**.
 3. Al hacer push a `main`, el workflow ejecuta `typecheck`, `test`, `build` y despliega la app. Los botones **Abrir en Colab** quedarán apuntando automáticamente a `https://colab.research.google.com/github/<tu-usuario>/<tu-repo>/blob/main/notebooks/...`.
 

@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { cloneElement, useState, type ReactElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -16,7 +16,10 @@ vi.mock('recharts', async () => {
     ...actual,
     ResponsiveContainer: ({ children }: { children: ReactElement }) => (
       <div style={{ width: 640, height: 260 }} data-testid="recharts-responsive-container">
-        {children}
+        {cloneElement(children as ReactElement<{ width?: number; height?: number }>, {
+          width: 640,
+          height: 260,
+        })}
       </div>
     ),
   };
@@ -244,7 +247,7 @@ describe('Interactive Quant Labs', () => {
       <LabRenderer labId="m1-returns-comparator" checklist={{}} onToggleChecklist={() => {}} />,
     );
 
-    expect(screen.getByText('Suma ingenua')).toBeInTheDocument();
+    expect(screen.getAllByText('Suma ingenua').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('$7,500')).toBeInTheDocument(); // +50% and -50% on $10,000
 
     fireEvent.click(screen.getByRole('button', { name: '−50% y +100%' }));
@@ -268,9 +271,34 @@ describe('Interactive Quant Labs', () => {
 
     // Default -50% requires +100.0%
     expect(screen.getAllByText('+100.0%').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: '−55% · Crisis 2008 (GFC)' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '−34% · COVID 2020' }));
+    expect(screen.getByText('Capital restante de $10,000').nextElementSibling?.textContent).toBe(
+      '$6,600',
+    );
     expect(screen.getByText('Ganancia requerida').nextElementSibling?.textContent).toBe('+51.5%');
+
+    // Regression guard: continuous numeric X-axis renders clean ticks and supports non-multiple-of-5 values.
+    const xAxisTicks = Array.from(
+      document.querySelectorAll('.recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value'),
+    ).map((el) => el.textContent);
+    expect(xAxisTicks).toEqual([
+      '−5%',
+      '−15%',
+      '−25%',
+      '−35%',
+      '−45%',
+      '−55%',
+      '−65%',
+      '−75%',
+      '−85%',
+    ]);
+    const refDotCircle = document.querySelector('.recharts-reference-dot circle');
+    expect(refDotCircle).not.toBeNull();
+    expect(refDotCircle?.getAttribute('x')).toBe('34');
+    expect(refDotCircle?.getAttribute('y')).toBe('51.52');
+    expect(Number.isFinite(Number(refDotCircle?.getAttribute('cx')))).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: '−80% · QQQ 2000' }));
     expect(screen.getAllByText('+400.0%').length).toBeGreaterThanOrEqual(1);

@@ -87,7 +87,7 @@ export const m0Fundamentos: CourseModule = {
           type: 'callout',
           variant: 'note',
           title: 'Por qué un bono largo (TLT) puede caer como una acción',
-          text: 'Que un bono sea de renta fija no significa que su precio nunca baje. Cuando las tasas de interés suben, los bonos antiguos que pagan intereses más bajos se vuelven menos atractivos y su precio cae para igualar el nuevo rendimiento. La sensibilidad del precio ante un cambio en las tasas se llama [[term:duracion|duración]] (medida en años). En ETFs de vencimiento muy largo como `TLT` (20+ años), un alza rápida de tasas de 2 puntos porcentuales puede provocar caídas superiores al 30%: en 2022, `TLT` registró un drawdown real de **-34.93%** según nuestro dataset histórico.',
+          text: 'Que un bono sea de renta fija no significa que su precio nunca baje. Cuando las tasas de interés suben, los bonos antiguos que pagan intereses más bajos se vuelven menos atractivos y su precio cae para igualar el nuevo rendimiento. La sensibilidad del precio ante un cambio en las tasas se llama [[term:duracion|duración]] (medida en años). En ETFs de vencimiento muy largo como `TLT` (20+ años), un alza rápida de tasas de 2 puntos porcentuales puede provocar caídas superiores al 30%: en 2022, `TLT` registró un [[term:drawdown|drawdown]] real de **-34.93%** según nuestro dataset histórico.',
         },
         {
           type: 'callout',

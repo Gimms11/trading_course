@@ -245,7 +245,7 @@ export function FrictionSimulatorLab() {
       <div className="space-y-1.5 rounded-lg border border-[#E2DFD7] bg-[#F4F2EC] px-3.5 py-2.5 text-xs text-[#52525B]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span>
-            Rotación anual estimada:{' '}
+            Rotación bilateral anual estimada (Σ|Δw|):{' '}
             <strong className="font-mono-quant text-[#18181B]">
               {result.annualTurnoverPct.toFixed(0)}%
             </strong>{' '}

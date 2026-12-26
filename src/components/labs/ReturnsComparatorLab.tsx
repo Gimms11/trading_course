@@ -254,7 +254,8 @@ export function ReturnsComparatorLab() {
           <li>
             Pulsa <strong className="text-[#18181B]">−50% y +100%</strong>: la suma ingenua marca{' '}
             <span className="font-mono-quant text-[#18181B]">+50.00%</span>, pero la suma
-            logarítmica y el capital real vuelven exactamente a{' '}
+            logarítmica vuelve a{' '}
+            <span className="font-mono-quant text-[#18181B]">0.00%</span> y el capital real a{' '}
             <span className="font-mono-quant text-[#18181B]">$10,000</span>.
           </li>
           <li>

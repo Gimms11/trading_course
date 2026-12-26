@@ -91,12 +91,12 @@ const CHECKLIST_CATEGORIES: ChecklistCategory[] = [
       {
         id: 'cost-commissions',
         label: 'Comisiones, spread bid-ask y rotación anual estimados sobre la curva neta.',
-        verifyHint: 'Cuaderno 03 · leg_turnover = sum(|Δw|)',
+        verifyHint: 'Cuadernos 03 y 04 · turnover y leg_turnover = sum(|Δw|)',
       },
       {
         id: 'cost-cash',
         label: 'Rendimiento realista asignado al capital en espera o bono corto (SHY).',
-        verifyHint: 'Cuaderno 04 · serie real SHY / FRED DTB3',
+        verifyHint: 'Cuadernos 02 y 04 · FRED DTB3 y serie real SHY',
       },
     ],
   },
@@ -116,7 +116,7 @@ const CHECKLIST_CATEGORIES: ChecklistCategory[] = [
       {
         id: 'oos-sensitivity',
         label: 'Sensibilidad probada en parámetros vecinos (ej. 5m, 6m, 7m) sin colapsos bruscos.',
-        verifyHint: 'Cuaderno 05 · sensibilidad de lookback',
+        verifyHint: 'Cuadernos 03 y 04 · meseta SMA y sensibilidad lookback (3/6/9/12m)',
       },
     ],
   },

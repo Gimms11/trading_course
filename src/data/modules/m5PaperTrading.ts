@@ -98,7 +98,7 @@ export const m5PaperTrading: CourseModule = {
             ],
             [
               'Reconciliación & Circuit Breaker',
-              'Abortar si la diferencia de posición supera un umbral de sanidad o si los datos de mercado tienen más de 3 días de antigüedad.',
+              'Abortar si la diferencia de posición supera un umbral de sanidad o si los datos de mercado tienen > 5 días naturales de antigüedad (tolerando fines de semana largos y feriados).',
             ],
           ],
         },

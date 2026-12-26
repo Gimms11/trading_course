@@ -13,7 +13,7 @@ export const m2MetricasRiesgo: CourseModule = {
     'Calcular manualmente volatilidad anualizada, CAGR, Sharpe, Sortino, Drawdown y Calmar en NumPy/pandas.',
     'Comprender la asimetría matemática entre una caída desde máximos y la ganancia necesaria para recuperarse.',
     'Interpretar la matriz de correlación entre `SPY`, `QQQ`, `EFA`, `TLT` y `GLD`.',
-    'Generar un tear sheet profesional con `QuantStats` sin depender de cajas negras.',
+    'Validar opcionalmente las métricas manuales en Colab con `QuantStats` (`qs.stats`) y generar un tear sheet (reporte integral de rendimiento y riesgo) sin depender de cajas negras.',
   ],
   sections: [
     {
@@ -52,7 +52,7 @@ export const m2MetricasRiesgo: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Las cuatro métricas estándar de cualquier comité cuantitativo combinan retorno, dispersión y pérdidas extremas. En el cálculo del exceso de retorno empleamos la [[term:tasa-libre-de-riesgo|tasa libre de riesgo]] (en `02_metricas_riesgo.ipynb` se utiliza la serie histórica dinámica `DTB3` de FRED: letras del Tesoro a 3 meses, en lugar de asumir una tasa fija artificial):',
+          text: 'Las cuatro métricas estándar de cualquier comité cuantitativo combinan retorno, dispersión y pérdidas extremas. En el cálculo del exceso de retorno empleamos la [[term:tasa-libre-de-riesgo|tasa libre de riesgo]] (en `02_metricas_riesgo.ipynb` se utiliza la serie histórica dinámica `DTB3` de FRED (Federal Reserve Economic Data): letras del Tesoro a 3 meses, en lugar de asumir una tasa fija artificial):',
         },
         {
           type: 'formula',
@@ -132,7 +132,7 @@ export const m2MetricasRiesgo: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Antes de usar librerías de alto nivel como `quantstats`, conviene escribir las fórmulas una vez a mano para saber exactamente qué denominador y qué [[term:tasa-libre-de-riesgo|tasa libre de riesgo]] (`rf`) emplea cada métrica. En el cuaderno `02_metricas_riesgo.ipynb` comparamos esta función manual directamente frente a la salida de `QuantStats` usando la serie diaria real `DTB3` de FRED (`notebooks/data/fred_dtb3_dgs20_2005_2025.csv`).',
+          text: 'Antes de usar librerías de alto nivel como `quantstats`, conviene escribir las fórmulas una vez a mano para saber exactamente qué denominador y qué [[term:tasa-libre-de-riesgo|tasa libre de riesgo]] (`rf`) emplea cada métrica. En la Sección 1 del cuaderno `02_metricas_riesgo.ipynb` calculamos las métricas manuales con la serie diaria real `DTB3` de FRED (`notebooks/data/fred_dtb3_dgs20_2005_2025.csv`); en la Sección 4 añadimos una validación cruzada opcional con `QuantStats` (`qs.stats`), que usa `rf = 0%` por defecto.',
         },
         {
           type: 'colab',
@@ -160,7 +160,7 @@ def resumen_riesgo(retornos: pd.Series, rf_anual: float = 0.02, ppy: int = 252) 
     downside_std = np.sqrt((downside ** 2).mean())
     sortino = (exceso.mean() / downside_std) * np.sqrt(ppy) if downside_std > 0 else np.nan
 
-    drawdown = curva / curva.cummax() - 1
+    drawdown = curva / curva.cummax().clip(lower=1.0) - 1
     mdd = drawdown.min()
     calmar = cagr / abs(mdd) if mdd < 0 else np.nan
 

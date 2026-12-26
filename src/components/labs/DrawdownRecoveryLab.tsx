@@ -14,7 +14,7 @@ import { buildDrawdownCurve, calculateDrawdownRecovery } from '../../lib/quantMa
 const QUICK_DRAWDOWNS = [
   { value: 25, label: '−25% · SPY 2022' },
   { value: 34, label: '−34% · COVID 2020' },
-  { value: 55, label: '−55% · GFC 2008' },
+  { value: 55, label: '−55% · Crisis 2008 (GFC)' },
   { value: 80, label: '−80% · QQQ 2000' },
 ];
 const TABLE_DRAWDOWNS = [10, 20, 30, 50, 75, 80];
@@ -136,6 +136,9 @@ export function DrawdownRecoveryLab() {
             <CartesianGrid stroke="#E8E5DD" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="drawdownPct"
+              type="number"
+              domain={[5, 85]}
+              ticks={[5, 15, 25, 35, 45, 55, 65, 75, 85]}
               tick={{ fill: '#71717A', fontSize: 12 }}
               axisLine={{ stroke: '#E2DFD7' }}
               tickLine={false}
@@ -217,8 +220,9 @@ export function DrawdownRecoveryLab() {
         <ul className="list-disc space-y-1 pl-4 leading-relaxed">
           <li>
             Salta de <strong className="text-[#18181B]">−25% · SPY 2022</strong> a{' '}
-            <strong className="text-[#18181B]">−55% · GFC 2008</strong>: la caída se multiplica por
-            2.2, pero la ganancia requerida casi se cuadruplica.
+            <strong className="text-[#18181B]">−55% · Crisis 2008 (GFC)</strong> (Gran Crisis
+            Financiera): la caída se multiplica por 2.2, pero la ganancia requerida casi se
+            cuadruplica.
           </li>
           <li>
             Pulsa <strong className="text-[#18181B]">−80% · QQQ 2000</strong> y revisa cuántos años

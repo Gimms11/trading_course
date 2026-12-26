@@ -66,7 +66,7 @@ export const m3BacktestingSesgos: CourseModule = {
         {
           type: 'bullets',
           items: [
-            '**1. [[term:look-ahead-bias|Look-ahead Bias (Sesgo de anticipación)]]**: usar datos futuros en la decisión actual. Ocurre al omitir `.shift(1)`, al rellenar con `.bfill()`, al calcular un `z-score` con la media de todo el historial o al elegir los tickers ganadores de la década sabiendo ya qué subió.',
+            '**1. [[term:look-ahead-bias|Look-ahead Bias (Sesgo de anticipación)]]**: usar datos futuros en la decisión actual. Ocurre al omitir `.shift(1)`, al rellenar con `.bfill()`, al calcular un `z-score` (`(precio - media) / desviación estándar`) con la media de todo el historial o al elegir los tickers ganadores de la década sabiendo ya qué subió.',
             '**2. [[term:overfitting|Overfitting (Sobreajuste)]]**: probar cientos de combinaciones de ventanas (por ejemplo, `SMA(173)` frente a `SMA(191)`) hasta que la curva se vea perfecta en el pasado. No estás descubriendo una ventaja real del mercado: estás memorizando ruido histórico.',
             '**3. [[term:survivorship-bias|Survivorship Bias (Sesgo de supervivencia)]]**: probar un modelo sobre los componentes actuales del S&P 500 de 2010 a 2025. Estás ignorando las empresas quebradas o expulsadas del índice. En ETFs amplios (`SPY`, `EFA`, `TLT`, `GLD`, `SHY`) este sesgo es mucho menor que en acciones individuales.',
           ],
@@ -135,7 +135,7 @@ def evaluar_cruce_sma(precios: pd.Series, ventana: int = 200, costo_bps: float =
           items: [
             '**[[term:bid-ask-spread|Bid-Ask Spread]]**: pagar la mitad del spread al entrar y la mitad al salir.',
             '**[[term:slippage|Slippage]]**: desviación entre el precio usado por el modelo y el precio real llenado (impacto de mercado o saltos en la apertura).',
-            '**[[term:turnover|Turnover]]**: cada rebalanceo completo multiplica el costo por operación. Una estrategia diaria con 5 bps de fricción por lado puede perder más de 2%–5% anual únicamente en costos; una estrategia mensual con bajo turnover suele pagar una fracción mínima.',
+            '**[[term:turnover|Turnover]]**: cada rebalanceo completo multiplica el costo por operación. Una estrategia diaria con 5 bps de fricción por lado puede perder más de 2%–5% anual únicamente en costos; una estrategia mensual con bajo turnover suele pagar una fracción mínima. Para evitar confusiones de cálculo, distinguimos el **turnover one-way** (`½ Σ|Δw|`, capital neto reasignado en una dirección) del **volumen bruto operado de dos piernas** (`Σ|Δw|`, suma de ventas más compras sobre la cual se aplica el costo unilateral por pierna).',
           ],
         },
         {

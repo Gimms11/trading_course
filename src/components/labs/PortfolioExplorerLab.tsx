@@ -275,7 +275,7 @@ export function PortfolioExplorerLab() {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <h4 className="font-medium text-[#18181B]">Perfil de caídas (Underwater Drawdown)</h4>
           <span className="font-mono-quant text-[11px] text-[#71717A]">
-            Rotación anual: {result.annualTurnoverPct.toFixed(0)}% · Costo: 5 bps/tramo
+            Rotación anual (one-way): {result.annualTurnoverPct.toFixed(0)}% · Costo: 5 bps/tramo
           </span>
         </div>
 

@@ -217,7 +217,7 @@ def backtest_dual_momentum(
             ],
             [
               '**2022 Tasas/Inflación**',
-              'Acciones y bonos largos cayeron simultáneamente (`TLT` cayó -34.93% en el año).',
+              'Acciones y bonos largos cayeron simultáneamente (`TLT` registró un drawdown de -34.93% en el año).',
               'Al fallar tanto `SPY`/`QQQ` como `TLT`, el refugio en `SHY` evita la pérdida sincronizada del portafolio tradicional 60/40.',
             ],
             [
