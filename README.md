@@ -1,10 +1,41 @@
 # Quant ETF Lab
 
-Guía editorial interactiva para aprender trading algorítmico cuantitativo sobre ETFs **partiendo desde cero en conceptos de bolsa** (diseñada con analogías claras para desarrolladores Python/FastAPI) hasta llegar a un flujo de *Paper Trading* idempotente en Google Colab y Alpaca.
+Guía editorial interactiva para aprender trading algorítmico cuantitativo sobre ETFs **partiendo desde cero en conceptos de bolsa** (con analogías claras para desarrolladores Python/FastAPI) hasta ejecutar una estrategia de *Paper Trading* idempotente en Google Colab y Alpaca.
 
-Incluye 6 módulos progresivos (`M0`–`M5`), glosario interactivo con definiciones y fórmulas en KaTeX, 6 laboratorios interactivos, quizzes de verificación con persistencia local y 6 cuadernos `.ipynb` listos para ejecutar en Google Colab.
+## Inicio rápido para estudiantes (60 s)
 
-## Ruta rápida
+**Dedicación total realista:** **~6 h** (~1.5 h de lectura en la web + ~4.5 h de práctica en Google Colab), sugerido en **1–2 semanas**.
+
+1. **Leer:** recorre la teoría del módulo (`M0`–`M5`) y abre cualquier término subrayado del glosario para ver su definición y fórmula.
+2. **Experimentar en el Lab:** manipula los parámetros del laboratorio interactivo del módulo para confirmar tu intuición antes de programar.
+3. **Resolver el cuaderno en Colab:** abre el `.ipynb` del módulo, ejecuta las celdas y completa el micro-reto con verificaciones `assert`.
+4. **Apuntar notas y aprobar Checkpoint:** registra tus hipótesis en **Notas de estudio** y responde el quiz conceptual para guardar tu progreso en el navegador (`localStorage`).
+
+## Mapa del curso (M0–M5)
+
+| Módulo | Enfoque | Tiempo estimado (Lectura + Colab) | Laboratorio interactivo | Cuaderno Colab |
+| :--- | :--- | :--- | :--- | :--- |
+| **M0. Fundamentos** | Bolsa, broker, ticker, acciones, bonos, qué es un ETF, órdenes `Market`/`Limit`, *spread*, interés compuesto y puente FastAPI → `pandas` | ~54 min (`14 min` + `~40 min`) | Simulador de *volatility drag* + `pandas` paso a paso | [`00_fundamentos_mercado_y_pandas.ipynb`](notebooks/00_fundamentos_mercado_y_pandas.ipynb) |
+| **M1. ETFs y Series** | Microestructura, splits/dividendos, `Close` vs. `Adj Close`, retornos simples vs. logarítmicos y `yfinance` | ~52 min (`12 min` + `~40 min`) | Comparador de Retornos | [`01_datos_y_retornos.ipynb`](notebooks/01_datos_y_retornos.ipynb) |
+| **M2. Métricas de Riesgo** | Volatilidad anualizada, Sharpe, Sortino, Max Drawdown, Calmar y correlación | ~58 min (`13 min` + `~45 min`) | Calculadora de Drawdown y Recuperación | [`02_metricas_riesgo.ipynb`](notebooks/02_metricas_riesgo.ipynb) |
+| **M3. Backtesting y Sesgos** | Vectorizado vs. eventos, *look-ahead bias*, *overfitting*, *survivorship bias*, *slippage* y comisiones | ~58 min (`13 min` + `~45 min`) | Simulador de Fricción | [`03_backtest_sesgos.ipynb`](notebooks/03_backtest_sesgos.ipynb) |
+| **M4. Rotación Momentum** | Proyecto estrella: **Dual Momentum** en `SPY`, `QQQ`, `EFA`, `TLT`, `GLD` (refugio `SHY`), regla `Top 2 → filtro → SHY` y volatilidad inversa | ~70 min (`15 min` + `~55 min`) | Explorador de Portafolio | [`04_rotacion_momentum.ipynb`](notebooks/04_rotacion_momentum.ipynb) |
+| **M5. Paper Trading** | Validación Out-of-Sample, Walk-Forward, ejecución mensual idempotente y API de Alpaca Paper Trading | ~64 min (`14 min` + `~50 min`) | Checklist de Pre-Vuelo | [`05_ejecucion_alpaca.ipynb`](notebooks/05_ejecucion_alpaca.ipynb) |
+
+> **Total:** ~81 min de lectura (~1.5 h) + ~275 min de práctica en Colab (~4.5 h) = **~6 h**.
+
+## Datos reproducibles y fuentes abiertas
+
+Los cuadernos priorizan datos reales y cuentan con respaldo local versionado en [`notebooks/data/`](notebooks/data/) (`DATA_SOURCES.md`, fecha de corte `2026-12-25`) para evitar bloqueos por límites de tasa de `yfinance`.
+
+| Recurso | Ruta / Serie | Cobertura | Uso en el curso |
+| :--- | :--- | :--- | :--- |
+| Precios ajustados de ETFs | [`notebooks/data/etf_daily_adjusted_2005_2025.csv`](notebooks/data/etf_daily_adjusted_2005_2025.csv) | `2005-01-03` – `2025-12-31` (`5,283` sesiones) | Serie común alineada de `SPY`, `QQQ`, `EFA`, `TLT`, `GLD` y `SHY` (dividendos y splits ajustados) |
+| Comparativa `Close` vs. `Adj Close` | [`notebooks/data/etf_close_vs_adj_2005_2025.csv`](notebooks/data/etf_close_vs_adj_2005_2025.csv) | `2005-01-03` – `2025-12-31` (`5,283` sesiones) | Demostración del efecto acumulado de dividendos (`TLT`, `SPY`, `SHY`) |
+| Tasas del Tesoro (FRED) | [`notebooks/data/fred_dtb3_dgs20_2005_2025.csv`](notebooks/data/fred_dtb3_dgs20_2005_2025.csv) | `2005-01-03` – `2025-12-31` (`5,253` filas) | Series abiertas de la Fed de St. Louis: `DTB3` (T-Bill 3 meses) y `DGS20` (Tesoro 20 años) |
+| Factor Momentum (Kenneth French) | [Kenneth French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | `1927+` (histórico mensual) | Evidencia académica de largo plazo sobre el factor *momentum* fuera del periodo ETF |
+
+## Desarrollo local y validación
 
 1. Instalar dependencias y levantar la web en modo desarrollo:
 
@@ -30,17 +61,6 @@ npm test
 npm run build
 ```
 
-## Estructura del curso (M0–M5)
-
-| Módulo | Enfoque | Laboratorio interactivo | Cuaderno Colab |
-| :--- | :--- | :--- | :--- |
-| **M0. Fundamentos** | Bolsa, broker, ticker, acciones, bonos, qué es un ETF, órdenes `Market`/`Limit`, *spread*, interés compuesto y puente FastAPI → `pandas` | Simulador de *volatility drag* + `pandas` paso a paso | `00_fundamentos_mercado_y_pandas.ipynb` |
-| **M1. ETFs y Series** | Microestructura, splits/dividendos, `Close` vs. `Adj Close`, retornos simples vs. logarítmicos y `yfinance` | Comparador de Retornos | `01_datos_y_retornos.ipynb` |
-| **M2. Métricas de Riesgo** | Volatilidad anualizada, Sharpe, Sortino, Max Drawdown, Calmar y correlación | Calculadora de Drawdown y Recuperación | `02_metricas_riesgo.ipynb` |
-| **M3. Backtesting y Sesgos** | Vectorizado vs. eventos, *look-ahead bias*, *overfitting*, *survivorship bias*, *slippage* y comisiones | Simulador de Fricción | `03_backtest_sesgos.ipynb` |
-| **M4. Rotación Momentum** | Proyecto estrella: **Dual Momentum** en `SPY`, `QQQ`, `EFA`, `TLT`, `GLD` (refugio `SHY`), filtro `SMA 200` y volatilidad inversa | Explorador de Portafolio | `04_rotacion_momentum.ipynb` |
-| **M5. Paper Trading** | Validación Out-of-Sample, Walk-Forward, ejecución mensual idempotente y API de Alpaca Paper Trading | Checklist de Pre-Vuelo | `05_ejecucion_alpaca.ipynb` |
-
 ## Publicar en GitHub y compartir con compañeros
 
 El flujo `.github/workflows/deploy-pages.yml` publica la web automáticamente en GitHub Pages y **configura sola** tanto `VITE_BASE_PATH` como `VITE_GITHUB_REPO` a partir del nombre real de tu repositorio en GitHub.
@@ -61,12 +81,13 @@ El flujo `.github/workflows/deploy-pages.yml` publica la web automáticamente en
 quant-etf-guide/
 ├── .github/workflows/deploy-pages.yml  # CI/CD a GitHub Pages con auto-config Colab
 ├── notebooks/                          # 6 cuadernos .ipynb (nbformat 4.5)
+│   └── data/                           # Instantáneas históricas reales (2005–2025)
 ├── src/
 │   ├── components/
 │   │   ├── code/                       # ColabBlock (Prism + Copy + Colab URL)
 │   │   ├── labs/                       # 6 laboratorios interactivos (Recharts)
 │   │   ├── layout/                     # AppShell, Sidebar, MobileHeader, GlossaryDrawer
-│   │   └── pedagogy/                   # RichText, MathFormula, GlossaryTerm, MythVsReality, Quiz
+│   │   └── pedagogy/                   # RichText, MathFormula, GlossaryTerm, MythVsReality, Quiz, Notes
 │   ├── config/repo.ts                  # Generación dinámica de URLs a Colab/GitHub
 │   ├── data/
 │   │   ├── glossary.ts                 # Diccionario central de términos y fórmulas

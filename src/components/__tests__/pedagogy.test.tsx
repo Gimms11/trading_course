@@ -7,6 +7,7 @@ import { RichText } from '../pedagogy/RichText';
 import { SectionRenderer } from '../pedagogy/SectionRenderer';
 import { MythVsReality } from '../pedagogy/MythVsReality';
 import { CheckpointQuiz } from '../pedagogy/CheckpointQuiz';
+import { ModuleNotes } from '../pedagogy/ModuleNotes';
 import { ColabBlock } from '../code/ColabBlock';
 import { Sidebar, type SidebarModuleItem } from '../layout/Sidebar';
 
@@ -278,6 +279,40 @@ describe('CheckpointQuiz', () => {
   });
 });
 
+describe('ModuleNotes', () => {
+  it('disables copy button when empty and copies markdown with confirmation when notes exist', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const { rerender } = render(<ModuleNotes moduleId="m2" value="   " onChange={vi.fn()} />);
+
+    const copyButton = screen.getByRole('button', { name: /Copiar Markdown/i });
+    expect(copyButton).toBeDisabled();
+
+    rerender(
+      <ModuleNotes
+        moduleId="m2"
+        value="  Hipótesis: revisar drawdown de TLT en 2022.  "
+        onChange={vi.fn()}
+      />,
+    );
+
+    const enabledCopyButton = screen.getByRole('button', { name: /Copiar Markdown/i });
+    expect(enabledCopyButton).toBeEnabled();
+
+    fireEvent.click(enabledCopyButton);
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(
+        '# Notas · M2\n\nHipótesis: revisar drawdown de TLT en 2022.',
+      );
+      expect(screen.getByText('Copiado')).toBeInTheDocument();
+    });
+  });
+});
+
 describe('Sidebar', () => {
   it('filters glossary entries live and opens the selected term', () => {
     const onSelectModule = vi.fn();
@@ -296,6 +331,9 @@ describe('Sidebar', () => {
         onResetProgress={onResetProgress}
       />,
     );
+
+    expect(screen.getByText('1/3 · 33%')).toBeInTheDocument();
+    expect(screen.getByText('Aprueba cada quiz · ~6 h totales')).toBeInTheDocument();
 
     const searchInput = screen.getByPlaceholderText('Buscar término...');
     fireEvent.change(searchInput, { target: { value: 'draw' } });

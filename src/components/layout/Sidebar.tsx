@@ -47,6 +47,11 @@ export function Sidebar({
   onCloseMobileRef.current = onCloseMobile;
 
   const completedSet = useMemo(() => new Set<ModuleId>(completedModules), [completedModules]);
+  const completedCount = useMemo(
+    () => modules.filter((mod) => completedSet.has(mod.id)).length,
+    [modules, completedSet],
+  );
+  const totalModules = modules.length;
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -110,7 +115,7 @@ export function Sidebar({
     return (
       <div className="flex h-full w-[260px] flex-col border-r border-[#E2DFD7] bg-[#F2EFE8]">
         {/* Brand header */}
-        <div className="flex items-start justify-between gap-2 border-b border-[#E2DFD7] px-5 py-5">
+        <div className="flex items-start justify-between gap-2 border-b border-[#E2DFD7] px-5 py-3.5">
           <div>
             <div className="flex items-center gap-2">
               <span
@@ -142,11 +147,11 @@ export function Sidebar({
         </div>
 
         {/* Progress summary */}
-        <div className="border-b border-[#E2DFD7] px-5 py-3.5">
+        <div className="border-b border-[#E2DFD7] px-5 py-2.5">
           <div className="mb-1.5 flex items-center justify-between text-[0.75rem]">
             <span className="font-sans-editorial font-medium text-[#52525B]">Progreso del curso</span>
             <span className="font-mono-quant font-semibold text-[#1B4332] tabular-nums">
-              {completionPercent}%
+              {completedCount}/{totalModules} · {completionPercent}%
             </span>
           </div>
           <div
@@ -162,10 +167,13 @@ export function Sidebar({
               style={{ width: `${Math.min(100, Math.max(0, completionPercent))}%` }}
             />
           </div>
+          <p className="mt-1 font-sans-editorial text-[11px] leading-tight text-[#5C5C66]">
+            Aprueba cada quiz · ~6 h totales
+          </p>
         </div>
 
         {/* Module navigation */}
-        <nav aria-label="Módulos del curso" className="flex-1 overflow-y-auto px-3 py-3">
+        <nav aria-label="Módulos del curso" className="flex-1 overflow-y-auto px-3 py-2.5">
           <p className="mb-1.5 px-2 font-mono-quant text-[10px] font-medium tracking-[0.14em] text-[#5C5C66] uppercase">
             Módulos
           </p>
@@ -222,7 +230,7 @@ export function Sidebar({
           </ul>
 
           {/* Live glossary quick search */}
-          <div className="mt-3.5 border-t border-[#E2DFD7] pt-3">
+          <div className="mt-2.5 border-t border-[#E2DFD7] pt-2.5">
             <div className="mb-2 flex items-center justify-between px-2">
               <label
                 htmlFor={searchInputId}
@@ -293,7 +301,7 @@ export function Sidebar({
         </nav>
 
         {/* Footer reset progress */}
-        <div className="border-t border-[#E2DFD7] px-4 py-3">
+        <div className="border-t border-[#E2DFD7] px-4 py-2.5">
           {!confirmingReset ? (
             <button
               type="button"

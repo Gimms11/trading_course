@@ -240,6 +240,50 @@ export default function App() {
                 ))}
               </ul>
             </div>
+
+            {activeModule.id === 'm0' && (
+              <details className="group mt-4 rounded-xl border border-[#E2DFD7] bg-[#F2EFE8]/65 px-5 py-3.5 text-sm text-[#3F3F46]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-[#18181B] marker:content-none focus-visible:outline-2 focus-visible:outline-[#1B4332]">
+                  <span>Cómo aprovechar esta guía (~6 h totales)</span>
+                  <span
+                    aria-hidden="true"
+                    className="font-mono-quant text-[11px] text-[#5C5C66] transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <ol className="mt-3 grid gap-2.5 border-t border-[#E2DFD7] pt-3 text-[13px] leading-relaxed text-[#52525B] sm:grid-cols-2">
+                  <li>
+                    <span className="font-semibold text-[#18181B]">1. Leer:</span> avanza por las
+                    secciones y abre los términos subrayados para revisar definiciones y fórmulas.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#18181B]">2. Experimentar en el Lab:</span>{' '}
+                    ajusta los controles interactivos para validar tu intuición antes de programar.
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#18181B]">
+                      3. Resolver el cuaderno en Colab:
+                    </span>{' '}
+                    ejecuta las celdas reales y completa el micro-reto con verificaciones{' '}
+                    <code className="font-mono-quant rounded bg-white/80 px-1 py-0.5 text-[11px] text-[#18181B]">
+                      assert
+                    </code>
+                    .
+                  </li>
+                  <li>
+                    <span className="font-semibold text-[#18181B]">
+                      4. Apuntar notas y aprobar Checkpoint:
+                    </span>{' '}
+                    guarda tus hipótesis locales y completa el quiz conceptual de cada módulo.
+                  </li>
+                </ol>
+                <p className="mt-3 text-xs text-[#5C5C66]">
+                  Dedicación estimada: ~1.5 h de lectura en la web + ~4.5 h de práctica en Google
+                  Colab (ritmo sugerido: 1–2 semanas).
+                </p>
+              </details>
+            )}
           </header>
 
           <div className="space-y-12">
@@ -275,6 +319,23 @@ export default function App() {
               onToggleChecklist={toggleChecklistItem}
             />
           </section>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2DFD7] bg-[#F2EFE8]/70 px-4 py-3 text-[13px] text-[#52525B]">
+            <p className="leading-snug">
+              Siguiente paso: ejecuta el cuaderno y el micro-reto de{' '}
+              <span className="font-medium text-[#18181B]">{activeModule.numberLabel}</span> en
+              Colab antes de resolver el Checkpoint Quiz.
+            </p>
+            <a
+              href={buildColabUrl(activeModule.notebook)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-[#1B4332] underline decoration-[#1B4332]/35 underline-offset-4 transition-colors hover:decoration-[#1B4332]"
+            >
+              <span>Abrir cuaderno en Colab</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
 
           <section aria-label="Notas personales del módulo">
             <ModuleNotes

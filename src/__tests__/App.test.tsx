@@ -53,21 +53,21 @@ describe('App end-to-end smoke test', () => {
       fireEvent.change(noteArea, { target: { value: 'Nota de humo E2E en M0' } });
       expect(noteArea).toHaveValue('Nota de humo E2E en M0');
 
-      // Complete M0 quiz (3 questions) using module correctIndex metadata
+      // Complete M0 quiz (3 questions) clicking exact correctIndex inside each fieldset
       const m0 = MODULES[0];
-      for (const question of m0.quiz) {
-        const normalizedTarget = question.options[question.correctIndex]
-          .replace(/`/g, '')
-          .replace(/\*\*/g, '');
-        const buttons = Array.from(document.querySelectorAll('button'));
-        const optionBtn = buttons.find((el) =>
-          (el.textContent ?? '').replace(/\s+/g, ' ').includes(normalizedTarget),
-        );
-        expect(optionBtn, `Missing option button for ${question.id}: ${normalizedTarget}`).toBeDefined();
-        fireEvent.click(optionBtn!);
-      }
+      const fieldsets = document.querySelectorAll('fieldset');
+      expect(fieldsets.length).toBe(m0.quiz.length);
+      m0.quiz.forEach((question, idx) => {
+        const optionButtons = fieldsets[idx].querySelectorAll('button[aria-pressed]');
+        const optionBtn = optionButtons[question.correctIndex];
+        expect(
+          optionBtn,
+          `Missing option button for ${question.id} at index ${question.correctIndex}`,
+        ).toBeDefined();
+        fireEvent.click(optionBtn);
+      });
       expect(screen.getByText(/Has respondido correctamente/i)).toBeInTheDocument();
-      expect(screen.getAllByText(/17%/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/1\/6 · 17%/).length).toBeGreaterThan(0);
 
       // Navigate across M1..M5 via the desktop sidebar
       for (const mod of MODULES.slice(1)) {
