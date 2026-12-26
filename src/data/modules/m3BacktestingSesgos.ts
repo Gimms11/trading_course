@@ -185,7 +185,7 @@ def evaluar_cruce_sma(precios: pd.Series, ventana: int = 200, costo_bps: float =
     {
       id: 'm3-q3',
       prompt:
-        'Al revisar una grilla de ventanas para el filtro de tendencia, ves que `SMA(173)` logra un Sharpe histórico de 1.38 mientras sus vecinas `SMA(170)` y `SMA(176)` caen a 0.62; en cambio, todo el rango `SMA(160..220)` (salvo ese pico) se mantiene cerca de 0.85–0.92. ¿Qué decisión es más rigurosa?',
+        'Al revisar una grilla de ventanas para el filtro de tendencia, ves que `SMA(173)` logra un Sharpe histórico de 1.38 mientras sus vecinas `SMA(170)` y `SMA(176)` se quedan en 0.88; de hecho, todo el rango `SMA(160..220)` (salvo ese pico) se mantiene cerca de 0.85–0.92. ¿Qué decisión es más rigurosa?',
       options: [
         'Elegir `SMA(173)` porque tuvo el Sharpe máximo absoluto en la muestra.',
         'Elegir una ventana redonda dentro de la meseta estable (como `SMA(200)`), porque el pico aislado de `SMA(173)` probablemente refleja ruido sobreajustado.',

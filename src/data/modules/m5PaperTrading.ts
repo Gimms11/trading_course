@@ -82,7 +82,7 @@ export const m5PaperTrading: CourseModule = {
           rows: [
             [
               '[[term:idempotencia|Idempotencia]]',
-              'Clave única por período (`rebalance-YYYY-MM-SYMBOL`) o verificación de `client_order_id` para que un reintento de cron jamás duplique una orden.',
+              'Un `client_order_id` determinístico (`dm-YYYY-MM-ticker-lado`) que se consulta antes de enviar, para que un reintento de cron jamás duplique una orden. Si la orden previa se canceló, expiró o fue rechazada, el cuaderno envía lo que falta con un sufijo (`-r2`, `-r3`).',
             ],
             [
               'Flag `DRY_RUN = True`',
@@ -90,7 +90,7 @@ export const m5PaperTrading: CourseModule = {
             ],
             [
               'Rate limits & Retry Backoff',
-              'Ante respuestas HTTP `429` o timeouts transitorios de la API, aplicar backoff exponencial con jitter y máximo de reintentos acotado.',
+              'Ante respuestas HTTP `429`, errores `5xx` o fallos de red, esperar con backoff exponencial y un máximo de 3 intentos. Tras un envío fallido, primero se consulta la orden y solo se reenvía si el broker responde `404`.',
             ],
             [
               'Secretos fuera del código',
@@ -98,7 +98,7 @@ export const m5PaperTrading: CourseModule = {
             ],
             [
               'Reconciliación & Circuit Breaker',
-              'Abortar si la diferencia de posición supera un umbral de sanidad o si los datos de mercado tienen > 5 días naturales de antigüedad (tolerando fines de semana largos y feriados).',
+              'El plan parte de las posiciones reales de la cuenta. El worker se detiene si los datos tienen > 5 días naturales de antigüedad, si una venta no se completa o tras tres órdenes sin completar para el mismo ticker y lado. Un límite máximo por posición es una extensión que debes definir tú.',
             ],
           ],
         },
@@ -118,9 +118,10 @@ export const m5PaperTrading: CourseModule = {
           title: 'Cliente idempotente de Paper Trading con DRY_RUN activo',
           notebook: '05_ejecucion_alpaca.ipynb',
           theory:
-            'El código lee credenciales únicamente del entorno, valida `paper=True` y usa `client_order_id` determinístico para garantizar idempotencia mensual.',
+            'El código lee credenciales únicamente del entorno, valida `paper=True` y consulta cada `client_order_id` determinístico antes de enviar para garantizar idempotencia mensual.',
           code: `import os
 from datetime import datetime, timezone
+from alpaca.common.exceptions import APIError
 from alpaca.trading.client import TradingClient
 from alpaca.trading.requests import MarketOrderRequest
 from alpaca.trading.enums import OrderSide, TimeInForce
@@ -133,6 +134,14 @@ api_secret = os.getenv("APCA_API_SECRET_KEY")
 def construir_id_orden(periodo: str, ticker: str, lado: str) -> str:
     # Clave idempotente: evita órdenes duplicadas si el worker se re-ejecuta
     return f"dm-{periodo}-{ticker}-{lado}".lower()
+
+def buscar_orden(client: TradingClient, cid: str):
+    try:
+        return client.get_order_by_client_id(cid)
+    except APIError as exc:
+        if exc.status_code == 404:  # Solo un 404 confirma que la orden no existe
+            return None
+        raise
 
 def ejecutar_plan_ordenes(plan: list[dict], periodo: str) -> None:
     if DRY_RUN:
@@ -147,6 +156,9 @@ def ejecutar_plan_ordenes(plan: list[dict], periodo: str) -> None:
     client = TradingClient(api_key, api_secret, paper=True)
     for item in plan:
         cid = construir_id_orden(periodo, item["ticker"], item["lado"])
+        if buscar_orden(client, cid) is not None:
+            print(f"[OMITIDA] {cid} ya existe")
+            continue
         req = MarketOrderRequest(
             symbol=item["ticker"],
             qty=item["qty"],
@@ -157,7 +169,7 @@ def ejecutar_plan_ordenes(plan: list[dict], periodo: str) -> None:
         client.submit_order(order_data=req)
         print(f"[PAPER SENT] {cid} @ {datetime.now(timezone.utc).isoformat()}")`,
           caption:
-            'Tanto el ejemplo como el notebook utilizan `MarketOrderRequest` con `paper=True` y `client_order_id` determinístico para inspeccionar la cuenta, calcular posiciones objetivo y evitar duplicados. Además, el cuaderno `05_ejecucion_alpaca.ipynb` incluye un helper opcional con `LimitOrderRequest` que aplica un collar alrededor del precio medio (`midpoint`) del Bid/Ask para acotar el slippage en horario regular.',
+            'Tanto el ejemplo como el notebook utilizan `MarketOrderRequest` con `paper=True` y `client_order_id` determinístico para inspeccionar la cuenta, calcular posiciones objetivo y evitar duplicados. Este ejemplo es la versión mínima: el cuaderno `05_ejecucion_alpaca.ipynb` añade reintentos, espera del llenado de ventas y reemplazo de órdenes canceladas. También incluye un helper opcional con `LimitOrderRequest` que aplica un collar alrededor del precio medio (`midpoint`) del Bid/Ask para acotar el slippage en horario regular.',
         },
         {
           type: 'myth-vs-reality',

@@ -86,7 +86,7 @@ const CHECKLIST_CATEGORIES: ChecklistCategory[] = [
       {
         id: 'cost-slippage',
         label: 'Slippage realista incluido por cada operación (mínimo 5–10 bps en ETFs líquidos).',
-        verifyHint: 'Cuaderno 03 · sensibilidad 5–10 bps por tramo',
+        verifyHint: 'Cuaderno 03 · sensibilidad 0/5/15/30 bps por tramo',
       },
       {
         id: 'cost-commissions',
@@ -135,8 +135,8 @@ const CHECKLIST_CATEGORIES: ChecklistCategory[] = [
       },
       {
         id: 'exec-killswitch',
-        label: 'Límites de posición, idempotencia de órdenes y parada de emergencia documentados.',
-        verifyHint: 'Cuaderno 05 · mock idempotente',
+        label: 'Órdenes idempotentes, condiciones de parada probadas y límite por posición definido.',
+        verifyHint: 'Cuaderno 05 · ejecutar_rebalanceo (el límite por posición lo defines tú)',
       },
     ],
   },

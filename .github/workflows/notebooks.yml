@@ -3,9 +3,17 @@ name: Notebooks
 on:
   push:
     branches: [main]
-    paths: ['notebooks/**', '.github/workflows/notebooks.yml']
+    paths:
+      - 'notebooks/**'
+      - 'src/data/modules/**'
+      - 'src/components/labs/PreFlightChecklistLab.tsx'
+      - '.github/workflows/notebooks.yml'
   pull_request:
-    paths: ['notebooks/**', '.github/workflows/notebooks.yml']
+    paths:
+      - 'notebooks/**'
+      - 'src/data/modules/**'
+      - 'src/components/labs/PreFlightChecklistLab.tsx'
+      - '.github/workflows/notebooks.yml'
   workflow_dispatch:
 
 permissions:

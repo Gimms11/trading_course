@@ -113,7 +113,7 @@ export const m2MetricasRiesgo: CourseModule = {
           type: 'bullets',
           items: [
             '**`SPY` vs. `QQQ`**: correlación muy alta (frecuentemente > 0.85) porque ambos concentran grandes tecnológicas estadounidenses. Tener 50% en cada uno casi no reduce el riesgo de mercado.',
-            '**`SPY` vs. `EFA`**: correlación elevada (0.70–0.85), aunque ciclos monetarios y cambiarios permiten alternancia de liderazgo.',
+            '**`SPY` vs. `EFA`**: correlación muy alta (0.88 en 2005–2025; entre 0.66 y 0.96 según la ventana de un año), aunque ciclos monetarios y cambiarios permiten alternancia de liderazgo.',
             '**`SPY` vs. `TLT` y `GLD`**: correlación históricamente baja, cercana a cero o incluso negativa en distintos regímenes (en 2022 subieron las tasas y ambos cayeron juntos; de ahí la importancia de añadir un filtro de tendencia y no confiar ciegamente en correlaciones estáticas).',
           ],
         },
