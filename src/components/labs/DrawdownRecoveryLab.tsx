@@ -81,6 +81,7 @@ export function DrawdownRecoveryLab() {
             <button
               key={preset.value}
               type="button"
+              aria-pressed={drawdownPct === preset.value}
               onClick={() => setDrawdownPct(preset.value)}
               className={`font-mono-quant rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                 drawdownPct === preset.value
@@ -96,28 +97,28 @@ export function DrawdownRecoveryLab() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Capital restante de $10,000</p>
+          <p className="text-xs text-[#5C5C66]">Capital restante de $10,000</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#18181B]">
             {formatUsd(current.remainingCapital)}
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Ganancia requerida</p>
+          <p className="text-xs text-[#5C5C66]">Ganancia requerida</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#9B2226]">
             +{current.requiredGainPct.toFixed(1)}%
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Años al 8% CAGR</p>
+          <p className="text-xs text-[#5C5C66]">Años al 8% CAGR</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#8C6D46]">
             {current.yearsAt8Pct.toFixed(1)} años
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Años al 12% CAGR</p>
+          <p className="text-xs text-[#5C5C66]">Años al 12% CAGR</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#1B4332]">
             {current.yearsAt12Pct.toFixed(1)} años
           </p>
@@ -139,13 +140,13 @@ export function DrawdownRecoveryLab() {
               type="number"
               domain={[5, 85]}
               ticks={[5, 15, 25, 35, 45, 55, 65, 75, 85]}
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: '#5C5C66', fontSize: 12 }}
               axisLine={{ stroke: '#E2DFD7' }}
               tickLine={false}
               tickFormatter={(v) => `−${v}%`}
             />
             <YAxis
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: '#5C5C66', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={60}

@@ -375,4 +375,34 @@ describe('Interactive Quant Labs', () => {
     }
     expect(screen.getByText('Listo para Paper Trading')).toBeInTheDocument();
   });
+
+  it.each([
+    'm0-compound-pandas',
+    'm1-returns-comparator',
+    'm2-drawdown-recovery',
+    'm3-friction-simulator',
+    'm4-portfolio-explorer',
+  ] as const)('%s exposes which option of each group is selected', (labId) => {
+    const { container } = render(
+      <LabRenderer labId={labId} checklist={{}} onToggleChecklist={vi.fn()} />,
+    );
+    const unlabelled = [...container.querySelectorAll('button')].filter(
+      (el) => !['tab', 'switch'].includes(el.getAttribute('role') ?? '') && !el.hasAttribute('aria-pressed'),
+    );
+    expect(unlabelled).toEqual([]);
+    const option = container.querySelector('button[aria-pressed="false"]') as HTMLButtonElement;
+    fireEvent.click(option);
+    expect(option).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('uses no gray below WCAG AA on the tinted lab backgrounds', () => {
+    const sources = import.meta.glob('../{labs,code,pedagogy,layout}/*.tsx', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+    expect(Object.keys(sources).length).toBeGreaterThan(10);
+    const offenders = Object.keys(sources).filter((file) => sources[file].includes('#71717A'));
+    expect(offenders).toEqual([]);
+  });
 });

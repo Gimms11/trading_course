@@ -23,7 +23,7 @@ const EDITORIAL_QUANT_PRISM_THEME: PrismTheme = {
   styles: [
     {
       types: ['comment', 'prolog', 'doctype', 'cdata'],
-      style: { color: '#71717A', fontStyle: 'italic' },
+      style: { color: '#5C5C66', fontStyle: 'italic' },
     },
     {
       types: ['punctuation', 'operator'],
@@ -176,7 +176,7 @@ export function ColabBlock({
             className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-[0.78rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#1B4332] ${
               activeTab === 'code'
                 ? 'border-[#1B4332] text-[#1B4332]'
-                : 'border-transparent text-[#71717A] hover:text-[#18181B]'
+                : 'border-transparent text-[#5C5C66] hover:text-[#18181B]'
             }`}
           >
             <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -190,7 +190,7 @@ export function ColabBlock({
             className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-[0.78rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#1B4332] ${
               activeTab === 'theory'
                 ? 'border-[#1B4332] text-[#1B4332]'
-                : 'border-transparent text-[#71717A] hover:text-[#18181B]'
+                : 'border-transparent text-[#5C5C66] hover:text-[#18181B]'
             }`}
           >
             <Sigma className="h-3.5 w-3.5" aria-hidden="true" />
@@ -249,7 +249,7 @@ export function ColabBlock({
       )}
 
       {caption && (
-        <figcaption className="border-t border-[#E2DFD7] bg-[#FAF8F4] px-4 py-2 font-sans-editorial text-[0.78rem] text-[#71717A]">
+        <figcaption className="border-t border-[#E2DFD7] bg-[#FAF8F4] px-4 py-2 font-sans-editorial text-[0.78rem] text-[#5C5C66]">
           <RichText text={caption} />
         </figcaption>
       )}

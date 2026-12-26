@@ -247,7 +247,7 @@ export function PreFlightChecklistLab({ checkedMap, onToggle }: PreFlightCheckli
             style={{ width: `${progressPct}%` }}
           />
         </div>
-        <p className="mt-1.5 font-mono-quant text-[11px] text-[#71717A]">
+        <p className="mt-1.5 font-mono-quant text-[11px] text-[#5C5C66]">
           Progreso guardado automáticamente en este navegador ({progressPct}%).
         </p>
       </div>
@@ -259,7 +259,7 @@ export function PreFlightChecklistLab({ checkedMap, onToggle }: PreFlightCheckli
             <fieldset key={category.title} className="rounded-lg border border-[#E2DFD7] bg-white">
               <legend className="ml-3 flex items-center gap-2 bg-white px-2 text-xs font-semibold text-[#18181B]">
                 <span>{category.title}</span>
-                <span className="font-mono-quant text-[11px] font-normal text-[#71717A]">
+                <span className="font-mono-quant text-[11px] font-normal text-[#5C5C66]">
                   {catDone}/{category.items.length}
                 </span>
               </legend>
@@ -281,7 +281,7 @@ export function PreFlightChecklistLab({ checkedMap, onToggle }: PreFlightCheckli
                         <span className={`block ${checked ? 'text-[#52525B] line-through' : ''}`}>
                           {item.label}
                         </span>
-                        <span className="font-mono-quant block text-[11px] text-[#71717A]">
+                        <span className="font-mono-quant block text-[11px] text-[#5C5C66]">
                           Cómo verificar: {item.verifyHint}
                         </span>
                       </div>

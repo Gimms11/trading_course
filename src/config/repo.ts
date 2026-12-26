@@ -2,6 +2,10 @@ const DEFAULT_REPO = 'tu-usuario/trading_course';
 const DEFAULT_BRANCH = 'main';
 const VALID_REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
+function hasDotSegment(path: string): boolean {
+  return path.split('/').some((segment) => segment === '.' || segment === '..');
+}
+
 function sanitizeRepo(value: string | undefined): string {
   const trimmed = value?.trim();
   if (!trimmed) return DEFAULT_REPO;
@@ -9,13 +13,14 @@ function sanitizeRepo(value: string | undefined): string {
     .replace(/^https?:\/\/github\.com\//i, '')
     .replace(/\.git$/i, '')
     .replace(/^\/+|\/+$/g, '');
-  return VALID_REPO_PATTERN.test(cleaned) ? cleaned : DEFAULT_REPO;
+  return VALID_REPO_PATTERN.test(cleaned) && !hasDotSegment(cleaned) ? cleaned : DEFAULT_REPO;
 }
 
 function sanitizeBranch(value: string | undefined): string {
   const trimmed = value?.trim();
   if (!trimmed) return DEFAULT_BRANCH;
-  return trimmed.replace(/^\/+|\/+$/g, '') || DEFAULT_BRANCH;
+  const cleaned = trimmed.replace(/^\/+|\/+$/g, '');
+  return cleaned && !hasDotSegment(cleaned) ? cleaned : DEFAULT_BRANCH;
 }
 
 function encodePathSegments(path: string): string {

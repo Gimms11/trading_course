@@ -6,7 +6,7 @@ import { PortfolioExplorerLab } from './PortfolioExplorerLab';
 import { PreFlightChecklistLab } from './PreFlightChecklistLab';
 import { ReturnsComparatorLab } from './ReturnsComparatorLab';
 
-interface LabRendererProps {
+export interface LabRendererProps {
   labId: LabId;
   checklist: Record<string, boolean>;
   onToggleChecklist: (itemId: string) => void;

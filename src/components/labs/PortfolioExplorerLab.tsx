@@ -48,7 +48,7 @@ function EquityTooltip({ active, payload }: EquityTooltipProps) {
           </span>
         </div>
       </div>
-      <p className="mt-1.5 border-t border-[#E8E5DD] pt-1 text-[11px] text-[#71717A]">
+      <p className="mt-1.5 border-t border-[#E8E5DD] pt-1 text-[11px] text-[#5C5C66]">
         Asignación: <span className="font-mono-quant text-[#18181B]">{pt.holdingsLabel}</span>
       </p>
     </div>
@@ -139,7 +139,7 @@ export function PortfolioExplorerLab() {
         <span className="inline-flex items-center rounded-full border border-[#1B4332]/25 bg-[#EAF2EE] px-3 py-1 font-mono-quant text-[11px] font-medium text-[#1B4332]">
           Top 2 por momentum → cada slot rechazado pasa a SHY
         </span>
-        <span className="text-[11px] text-[#71717A]">Nunca se promueve el #3</span>
+        <span className="text-[11px] text-[#5C5C66]">Nunca se promueve el #3</span>
       </div>
 
       <div className="grid gap-4 rounded-lg bg-[#F4F2EC] p-4 sm:grid-cols-3">
@@ -150,6 +150,7 @@ export function PortfolioExplorerLab() {
               <button
                 key={months}
                 type="button"
+                aria-pressed={lookbackMonths === months}
                 onClick={() => setLookbackMonths(months)}
                 className={`font-mono-quant rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   lookbackMonths === months
@@ -188,6 +189,7 @@ export function PortfolioExplorerLab() {
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
+              aria-pressed={sizing === 'inverse-vol'}
               onClick={() => setSizing('inverse-vol')}
               className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 sizing === 'inverse-vol'
@@ -199,6 +201,7 @@ export function PortfolioExplorerLab() {
             </button>
             <button
               type="button"
+              aria-pressed={sizing === 'equal-weight'}
               onClick={() => setSizing('equal-weight')}
               className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 sizing === 'equal-weight'
@@ -235,14 +238,14 @@ export function PortfolioExplorerLab() {
               <CartesianGrid stroke="#E8E5DD" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="date"
-                tick={{ fill: '#71717A', fontSize: 12 }}
+                tick={{ fill: '#5C5C66', fontSize: 12 }}
                 axisLine={{ stroke: '#E2DFD7' }}
                 tickLine={false}
                 interval={11}
                 tickFormatter={(v: string) => v.slice(0, 4)}
               />
               <YAxis
-                tick={{ fill: '#71717A', fontSize: 12 }}
+                tick={{ fill: '#5C5C66', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 width={62}
@@ -274,7 +277,7 @@ export function PortfolioExplorerLab() {
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <h4 className="font-medium text-[#18181B]">Perfil de caídas (Underwater Drawdown)</h4>
-          <span className="font-mono-quant text-[11px] text-[#71717A]">
+          <span className="font-mono-quant text-[11px] text-[#5C5C66]">
             Rotación anual (one-way): {result.annualTurnoverPct.toFixed(0)}% · Costo: 5 bps/tramo
           </span>
         </div>
@@ -295,14 +298,14 @@ export function PortfolioExplorerLab() {
               <CartesianGrid stroke="#E8E5DD" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="date"
-                tick={{ fill: '#71717A', fontSize: 12 }}
+                tick={{ fill: '#5C5C66', fontSize: 12 }}
                 axisLine={{ stroke: '#E2DFD7' }}
                 tickLine={false}
                 interval={11}
                 tickFormatter={(v: string) => v.slice(0, 4)}
               />
               <YAxis
-                tick={{ fill: '#71717A', fontSize: 12 }}
+                tick={{ fill: '#5C5C66', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 width={52}
@@ -337,7 +340,7 @@ export function PortfolioExplorerLab() {
             <tr className="border-b border-[#E2DFD7] bg-[#F7F5F0] text-[#52525B]">
               <th className="px-3.5 py-2 font-medium">Métrica</th>
               <th className="px-3.5 py-2 text-right font-medium text-[#1B4332]">Dual Momentum</th>
-              <th className="px-3.5 py-2 text-right font-medium text-[#8C6D46]">Buy & Hold SPY</th>
+              <th className="px-3.5 py-2 text-right font-medium text-[#6B502F]">Buy & Hold SPY</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E8E5DD] bg-white">
@@ -364,7 +367,7 @@ export function PortfolioExplorerLab() {
         </table>
       </div>
 
-      <p className="border-t border-[#E2DFD7] pt-3 text-[11px] leading-relaxed text-[#71717A]">
+      <p className="border-t border-[#E2DFD7] pt-3 text-[11px] leading-relaxed text-[#5C5C66]">
         Serie mensual estilizada precalculada (2015–2024) con señal en t−1 aplicada a t para
         exploración interactiva sin sesgo de anticipación. El Cuaderno 04 ejecuta la estrategia
         sobre datos históricos reales.

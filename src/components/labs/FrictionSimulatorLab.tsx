@@ -99,7 +99,7 @@ export function FrictionSimulatorLab() {
             onChange={(e) => setSlippageBps(Number(e.target.value))}
             className="quant-slider quant-slider-terracotta w-full"
           />
-          <p className="mt-1 text-[11px] text-[#71717A]">
+          <p className="mt-1 text-[11px] text-[#5C5C66]">
             100 bps = 1.00% por tramo de rotación (round-trip = 2×).
           </p>
         </div>
@@ -123,7 +123,7 @@ export function FrictionSimulatorLab() {
             onChange={(e) => setCommissionPerOrder(Number(e.target.value))}
             className="quant-slider w-full"
           />
-          <p className="mt-1 text-[11px] text-[#71717A]">2 órdenes por evento (venta + compra).</p>
+          <p className="mt-1 text-[11px] text-[#5C5C66]">2 órdenes por evento (venta + compra).</p>
         </div>
 
         <div>
@@ -133,6 +133,7 @@ export function FrictionSimulatorLab() {
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={frequency === opt.id}
                 onClick={() => setFrequency(opt.id)}
                 className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   frequency === opt.id
@@ -153,6 +154,7 @@ export function FrictionSimulatorLab() {
               <button
                 key={amount}
                 type="button"
+                aria-pressed={capital === amount}
                 onClick={() => setCapital(amount)}
                 className={`font-mono-quant rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   capital === amount
@@ -169,7 +171,7 @@ export function FrictionSimulatorLab() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">CAGR bruto vs neto</p>
+          <p className="text-xs text-[#5C5C66]">CAGR bruto vs neto</p>
           <p className="font-mono-quant mt-1 text-base font-semibold text-[#18181B]">
             <span className="text-[#1B4332]">{result.grossCagrPct.toFixed(1)}%</span>
             <span className="mx-1 text-[#A1A1AA]">/</span>
@@ -178,7 +180,7 @@ export function FrictionSimulatorLab() {
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Sharpe bruto vs neto</p>
+          <p className="text-xs text-[#5C5C66]">Sharpe bruto vs neto</p>
           <p className="font-mono-quant mt-1 text-base font-semibold text-[#18181B]">
             <span className="text-[#1B4332]">{result.grossSharpe.toFixed(2)}</span>
             <span className="mx-1 text-[#A1A1AA]">/</span>
@@ -187,14 +189,14 @@ export function FrictionSimulatorLab() {
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Arrastre anual (bps)</p>
+          <p className="text-xs text-[#5C5C66]">Arrastre anual (bps)</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#9B2226]">
             {result.annualDragBps} bps
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Costos acumulados</p>
+          <p className="text-xs text-[#5C5C66]">Costos acumulados</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#8C6D46]">
             {formatUsd(result.totalCostPaid)}
           </p>
@@ -207,14 +209,14 @@ export function FrictionSimulatorLab() {
             <CartesianGrid stroke="#E8E5DD" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: '#5C5C66', fontSize: 12 }}
               axisLine={{ stroke: '#E2DFD7' }}
               tickLine={false}
               interval={11}
               padding={{ left: 8, right: 8 }}
             />
             <YAxis
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: '#5C5C66', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={62}
@@ -259,7 +261,7 @@ export function FrictionSimulatorLab() {
             vs {formatUsd(result.finalGrossEquity)} bruto
           </span>
         </div>
-        <p className="border-t border-[#E2DFD7] pt-1.5 text-[11px] leading-relaxed text-[#71717A]">
+        <p className="border-t border-[#E2DFD7] pt-1.5 text-[11px] leading-relaxed text-[#5C5C66]">
           El slippage se descuenta <strong className="text-[#52525B]">por tramo de rotación</strong>{' '}
           (consistente con M3–M4:{' '}
           <span className="font-mono-quant text-[#52525B]">

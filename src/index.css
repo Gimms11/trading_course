@@ -94,6 +94,11 @@ input[type="range"].quant-slider:focus-visible::-webkit-slider-thumb {
   outline-offset: 2px;
 }
 
+input[type="range"].quant-slider:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--accent-forest);
+  outline-offset: 2px;
+}
+
 input[type="range"].quant-slider-terracotta::-webkit-slider-thumb {
   background: var(--accent-terracotta);
 }

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ModuleId, ProgressState } from '../types/course';
 
 export const STORAGE_KEY = 'quant-etf-guide:v1';
+const BACKUP_KEY = `${STORAGE_KEY}:backup`;
 export const TOTAL_MODULES = 6;
 const VALID_MODULE_IDS = new Set<ModuleId>(['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
 
@@ -17,13 +18,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function readStoredProgress(): ProgressState {
-  if (typeof window === 'undefined') return EMPTY_PROGRESS;
+function parseProgress(raw: string): ProgressState | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY_PROGRESS;
     const parsed: unknown = JSON.parse(raw);
-    if (!isRecord(parsed) || parsed.version !== 1) return EMPTY_PROGRESS;
+    if (!isRecord(parsed) || parsed.version !== 1) return null;
 
     const completedModules = Array.isArray(parsed.completedModules)
       ? parsed.completedModules.filter(
@@ -72,25 +70,82 @@ function readStoredProgress(): ProgressState {
       checklist,
     };
   } catch {
-    return EMPTY_PROGRESS;
+    return null;
   }
 }
 
-function writeStoredProgress(state: ProgressState): void {
-  if (typeof window === 'undefined') return;
+function readRaw(): string | null {
+  if (typeof window === 'undefined') return null;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeRaw(key: string, raw: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    window.localStorage.setItem(key, raw);
+    return true;
   } catch {
     // Ignore storage quota or restricted-mode errors so UI stays interactive.
+    return false;
   }
+}
+
+/** Returns null for unreadable data, after keeping a copy so it is never lost. */
+function readStoredProgress(raw: string | null): ProgressState | null {
+  if (!raw) return EMPTY_PROGRESS;
+  const stored = parseProgress(raw);
+  if (!stored) writeRaw(BACKUP_KEY, raw);
+  return stored;
 }
 
 export function useProgress() {
-  const [progress, setProgress] = useState<ProgressState>(() => readStoredProgress());
+  const [initialRaw] = useState(readRaw);
+  const [progress, setProgress] = useState<ProgressState>(
+    () => readStoredProgress(initialRaw) ?? EMPTY_PROGRESS,
+  );
+  // Last value this tab read or wrote: a different one in storage comes from another tab.
+  const lastRawRef = useRef(initialRaw);
 
   useEffect(() => {
-    writeStoredProgress(progress);
+    const raw = JSON.stringify(progress);
+    if (raw !== lastRawRef.current && writeRaw(STORAGE_KEY, raw)) {
+      lastRawRef.current = raw;
+    }
   }, [progress]);
+
+  const syncFromStorage = useCallback(() => {
+    const raw = readRaw();
+    if (raw === lastRawRef.current) return;
+    const stored = readStoredProgress(raw);
+    if (!stored) return;
+    lastRawRef.current = raw;
+    setProgress(stored);
+  }, []);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncFromStorage();
+    };
+    window.addEventListener('storage', syncFromStorage);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('storage', syncFromStorage);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [syncFromStorage]);
+
+  /** Applies a change on top of what other tabs already saved. */
+  const updateProgress = useCallback(
+    (change: (prev: ProgressState) => ProgressState) => {
+      syncFromStorage();
+      setProgress(change);
+    },
+    [syncFromStorage],
+  );
 
   const recordQuizAnswer = useCallback(
     (
@@ -100,7 +155,7 @@ export function useProgress() {
       totalQuestions: number,
       correctMap: Record<string, number>,
     ) => {
-      setProgress((prev) => {
+      updateProgress((prev) => {
         const nextModuleAnswers: Record<string, number> = {
           ...(prev.quizAnswers[moduleId] ?? {}),
           [questionId]: selectedIndex,
@@ -128,11 +183,11 @@ export function useProgress() {
         };
       });
     },
-    [],
+    [updateProgress],
   );
 
   const resetModuleQuiz = useCallback((moduleId: ModuleId) => {
-    setProgress((prev) => {
+    updateProgress((prev) => {
       const nextQuizAnswers = { ...prev.quizAnswers };
       delete nextQuizAnswers[moduleId];
       return {
@@ -141,31 +196,31 @@ export function useProgress() {
         quizAnswers: nextQuizAnswers,
       };
     });
-  }, []);
+  }, [updateProgress]);
 
   const setModuleNote = useCallback((moduleId: ModuleId, note: string) => {
-    setProgress((prev) => ({
+    updateProgress((prev) => ({
       ...prev,
       notes: {
         ...prev.notes,
         [moduleId]: note,
       },
     }));
-  }, []);
+  }, [updateProgress]);
 
   const toggleChecklistItem = useCallback((itemId: string) => {
-    setProgress((prev) => ({
+    updateProgress((prev) => ({
       ...prev,
       checklist: {
         ...prev.checklist,
         [itemId]: !prev.checklist[itemId],
       },
     }));
-  }, []);
+  }, [updateProgress]);
 
   const resetProgress = useCallback(() => {
-    setProgress(EMPTY_PROGRESS);
-  }, []);
+    updateProgress(() => EMPTY_PROGRESS);
+  }, [updateProgress]);
 
   const isModuleCompleted = useCallback(
     (moduleId: ModuleId) => progress.completedModules.includes(moduleId),

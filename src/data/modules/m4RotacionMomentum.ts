@@ -202,8 +202,8 @@ def backtest_dual_momentum(
         },
         {
           type: 'table',
-          caption: 'Síntesis de comportamiento por régimen en la ventana real 2005–2025 (evaluación 2006–2025; primer año usado como calentamiento de SMA 200 y lookback)',
-          headers: ['Régimen histórico', 'Qué ocurrió en el mercado', 'Resultado del Dual Momentum en el backtest (neto de costos)'],
+          caption: 'Síntesis de comportamiento por régimen en la ventana real 2005–2025 (evaluación 2006–2025; primer año usado como calentamiento de SMA 200 y lookback; retornos netos de costos)',
+          headers: ['Régimen histórico', 'Qué ocurrió en el mercado', 'Resultado Dual Momentum'],
           rows: [
             [
               '**2008 GFC**',

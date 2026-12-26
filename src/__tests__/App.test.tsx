@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
@@ -23,12 +23,13 @@ describe('App end-to-end smoke test', () => {
     window.scrollTo = vi.fn();
   });
 
-  it('navigates all six modules, opens portal glossary popover, persists note and quiz completion without console errors', () => {
+  it('navigates all six modules, opens portal glossary popover, persists note and quiz completion without console errors', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     try {
       render(<App />);
+      await screen.findByRole('tab', { name: /Pandas paso a paso/i }, { timeout: 15_000 });
 
       // Dismiss placeholder repo banner
       const dismissBtn = screen.getByRole('button', {
@@ -78,6 +79,10 @@ describe('App end-to-end smoke test', () => {
         fireEvent.click(navButtons[0]);
         const h1 = document.querySelector('h1');
         expect(h1?.textContent).toBe(mod.title);
+        await waitFor(() => {
+          const lab = document.getElementById(`lab-${mod.lab.id}`);
+          expect(lab?.querySelector('input, button[aria-pressed], [role="checkbox"]')).not.toBeNull();
+        });
       }
 
       // Assert zero React warnings / validateDOMNesting / console errors
@@ -87,5 +92,5 @@ describe('App end-to-end smoke test', () => {
       errorSpy.mockRestore();
       warnSpy.mockRestore();
     }
-  });
+  }, 30_000);
 });

@@ -221,11 +221,12 @@ export function CompoundAndPandasLab() {
       {activeTab === 'compound' ? (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-medium text-[#71717A]">Escenarios rápidos:</span>
+            <span className="mr-1 text-xs font-medium text-[#5C5C66]">Escenarios rápidos:</span>
             {COMPOUND_PRESETS.map((preset) => (
               <button
                 key={preset.id}
                 type="button"
+                aria-pressed={activePreset === preset.id}
                 onClick={() => handlePreset(preset)}
                 className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                   activePreset === preset.id
@@ -314,31 +315,31 @@ export function CompoundAndPandasLab() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-              <p className="text-xs text-[#71717A]">Capital sin volatilidad</p>
+              <p className="text-xs text-[#5C5C66]">Capital sin volatilidad</p>
               <p className="font-mono-quant mt-1 text-lg font-semibold text-[#1B4332]">
                 {formatUsd(simulation.smoothFinalCapital)}
               </p>
-              <p className="font-mono-quant mt-0.5 text-[11px] text-[#71717A]">
+              <p className="font-mono-quant mt-0.5 text-[11px] text-[#5C5C66]">
                 Base inicial $10,000
               </p>
             </div>
 
             <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-              <p className="text-xs text-[#71717A]">Capital con volatilidad</p>
+              <p className="text-xs text-[#5C5C66]">Capital con volatilidad</p>
               <p className="font-mono-quant mt-1 text-lg font-semibold text-[#8C6D46]">
                 {formatUsd(simulation.volatileFinalCapital)}
               </p>
-              <p className="font-mono-quant mt-0.5 text-[11px] text-[#71717A]">
+              <p className="font-mono-quant mt-0.5 text-[11px] text-[#5C5C66]">
                 Media equivalente ({simulation.arithmeticReturnPct}%)
               </p>
             </div>
 
             <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-              <p className="text-xs text-[#71717A]">Arrastre por volatilidad</p>
+              <p className="text-xs text-[#5C5C66]">Arrastre por volatilidad</p>
               <p className="font-mono-quant mt-1 text-lg font-semibold text-[#9B2226]">
                 −{simulation.volatilityDragPct.toFixed(2)}% anual
               </p>
-              <p className="font-mono-quant mt-0.5 text-[11px] text-[#71717A]">
+              <p className="font-mono-quant mt-0.5 text-[11px] text-[#5C5C66]">
                 Geométrico aprox. {simulation.expectedGeometricReturnPct.toFixed(2)}%
               </p>
             </div>
@@ -350,13 +351,13 @@ export function CompoundAndPandasLab() {
                 <CartesianGrid stroke="#E8E5DD" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="year"
-                  tick={{ fill: '#71717A', fontSize: 12 }}
+                  tick={{ fill: '#5C5C66', fontSize: 12 }}
                   axisLine={{ stroke: '#E2DFD7' }}
                   tickLine={false}
                   tickFormatter={(v) => `A${v}`}
                 />
                 <YAxis
-                  tick={{ fill: '#71717A', fontSize: 12 }}
+                  tick={{ fill: '#5C5C66', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   width={60}

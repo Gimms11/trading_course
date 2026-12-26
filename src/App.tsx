@@ -14,7 +14,7 @@ import { Breadcrumbs } from './components/layout/Breadcrumbs';
 import { GlossaryDrawer } from './components/layout/GlossaryDrawer';
 import { MobileHeader } from './components/layout/MobileHeader';
 import { Sidebar } from './components/layout/Sidebar';
-import { LabRenderer } from './components/labs/LabRenderer';
+import { LazyLab } from './components/labs/LazyLab';
 import { CheckpointQuiz } from './components/pedagogy/CheckpointQuiz';
 import { GlossaryProvider } from './components/pedagogy/GlossaryTerm';
 import { ModuleNotes } from './components/pedagogy/ModuleNotes';
@@ -313,7 +313,7 @@ export default function App() {
               </p>
             </div>
 
-            <LabRenderer
+            <LazyLab
               labId={activeModule.lab.id}
               checklist={progress.checklist}
               onToggleChecklist={toggleChecklistItem}

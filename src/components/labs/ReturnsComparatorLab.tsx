@@ -56,7 +56,7 @@ function ReturnsTooltip({ active, payload }: CustomTooltipProps) {
   return (
     <div className="rounded-lg border border-[#E2DFD7] bg-white px-3 py-2 shadow-sm">
       <p className="text-xs font-medium text-[#18181B]">{item.label}</p>
-      <p className="text-[11px] text-[#71717A]">{item.subtitle}</p>
+      <p className="text-[11px] text-[#5C5C66]">{item.subtitle}</p>
       <p className="font-mono-quant mt-1 text-sm font-semibold" style={{ color: item.color }}>
         {formatUsd(item.capital)}
       </p>
@@ -97,13 +97,14 @@ export function ReturnsComparatorLab() {
   return (
     <div className="space-y-5 rounded-xl border border-[#E2DFD7] bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-medium text-[#71717A]">Casos clásicos:</span>
+        <span className="mr-1 text-xs font-medium text-[#5C5C66]">Casos clásicos:</span>
         {PRESETS.map((preset) => {
           const isActive = move1Pct === preset.move1 && move2Pct === preset.move2;
           return (
             <button
               key={preset.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => {
                 setMove1Pct(preset.move1);
                 setMove2Pct(preset.move2);
@@ -174,14 +175,14 @@ export function ReturnsComparatorLab() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Suma ingenua</p>
+          <p className="text-xs text-[#5C5C66]">Suma ingenua</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#8C6D46]">
             {formatSignedPct(comparison.naiveSumPct)}
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Retorno compuesto real</p>
+          <p className="text-xs text-[#5C5C66]">Retorno compuesto real</p>
           <p
             className={`font-mono-quant mt-1 text-lg font-semibold ${
               comparison.compoundReturnPct >= 0 ? 'text-[#1B4332]' : 'text-[#9B2226]'
@@ -192,14 +193,14 @@ export function ReturnsComparatorLab() {
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Suma logarítmica</p>
+          <p className="text-xs text-[#5C5C66]">Suma logarítmica</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#18181B]">
             {formatSignedPct(comparison.logSumPct)}
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E2DFD7] bg-[#F7F5F0]/60 p-3.5">
-          <p className="text-xs text-[#71717A]">Capital final</p>
+          <p className="text-xs text-[#5C5C66]">Capital final</p>
           <p className="font-mono-quant mt-1 text-lg font-semibold text-[#18181B]">
             {formatUsd(comparison.finalCapital)}
           </p>
@@ -212,12 +213,12 @@ export function ReturnsComparatorLab() {
             <CartesianGrid stroke="#E8E5DD" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: '#5C5C66', fontSize: 12 }}
               axisLine={{ stroke: '#E2DFD7' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: '#5C5C66', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={64}

@@ -47,7 +47,7 @@ function renderBlock(block: ContentBlock, key: string) {
           className="my-5 rounded-lg border border-[#E2DFD7] bg-[#FFFFFF] px-5 py-4 shadow-[0_1px_2px_rgba(24,24,27,0.03)]"
         >
           {block.label && (
-            <p className="mb-2 font-mono-quant text-[11px] font-medium tracking-[0.04em] text-[#71717A] normal-case">
+            <p className="mb-2 font-mono-quant text-[11px] font-medium tracking-[0.04em] text-[#5C5C66] normal-case">
               <RichText text={block.label} />
             </p>
           )}
@@ -176,7 +176,7 @@ function renderBlock(block: ContentBlock, key: string) {
             </table>
           </div>
           {block.caption && (
-            <figcaption className="border-t border-[#E2DFD7] bg-[#FAF8F4] px-4 py-2 font-sans-editorial text-[0.78rem] text-[#71717A]">
+            <figcaption className="border-t border-[#E2DFD7] bg-[#FAF8F4] px-4 py-2 font-sans-editorial text-[0.78rem] text-[#5C5C66]">
               <RichText text={block.caption} />
             </figcaption>
           )}

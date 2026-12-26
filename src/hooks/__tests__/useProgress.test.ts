@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY, useProgress } from '../useProgress';
 
 describe('useProgress', () => {
@@ -40,6 +40,68 @@ describe('useProgress', () => {
     const { result } = renderHook(() => useProgress());
     expect(result.current.completedCount).toBe(0);
     expect(result.current.progress.version).toBe(1);
+  });
+
+  it('backs up unreadable data before overwriting it', () => {
+    const future = JSON.stringify({ version: 2, notes: { m0: 'Nota valiosa' } });
+    window.localStorage.setItem(STORAGE_KEY, future);
+    const { result } = renderHook(() => useProgress());
+    act(() => result.current.setModuleNote('m1', 'Nueva'));
+    expect(window.localStorage.getItem(`${STORAGE_KEY}:backup`)).toBe(future);
+  });
+
+  describe('with two tabs open', () => {
+    const notes = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}').notes;
+    const notifyOtherTabs = () =>
+      act(() => {
+        window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
+      });
+
+    it('keeps notes written in the other tab, even before the storage event arrives', () => {
+      const tabA = renderHook(() => useProgress());
+      const tabB = renderHook(() => useProgress());
+      act(() => tabA.result.current.setModuleNote('m1', 'Nota A'));
+      act(() => tabB.result.current.setModuleNote('m2', 'Nota B'));
+      expect(notes()).toEqual({ m1: 'Nota A', m2: 'Nota B' });
+      act(() => tabA.result.current.toggleChecklistItem('data-adjusted'));
+      expect(notes()).toEqual({ m1: 'Nota A', m2: 'Nota B' });
+    });
+
+    it('shows changes and resets made in the other tab', () => {
+      const tabA = renderHook(() => useProgress());
+      const tabB = renderHook(() => useProgress());
+      act(() => tabA.result.current.setModuleNote('m1', 'Nota A'));
+      notifyOtherTabs();
+      expect(tabB.result.current.progress.notes.m1).toBe('Nota A');
+      act(() => tabA.result.current.resetProgress());
+      notifyOtherTabs();
+      expect(tabB.result.current.progress.notes).toEqual({});
+    });
+
+    it('ignores unreadable data from another tab instead of overwriting it', () => {
+      const { result } = renderHook(() => useProgress());
+      act(() => result.current.setModuleNote('m1', 'Nota A'));
+      const future = JSON.stringify({ version: 2 });
+      window.localStorage.setItem(STORAGE_KEY, future);
+      notifyOtherTabs();
+      expect(result.current.progress.notes.m1).toBe('Nota A');
+      expect(window.localStorage.getItem(STORAGE_KEY)).toBe(future);
+    });
+
+    it('keeps in-memory notes when the browser refuses to save', () => {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, notes: { m0: 'Previa' } }));
+      const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('Quota', 'QuotaExceededError');
+      });
+      try {
+        const { result } = renderHook(() => useProgress());
+        act(() => result.current.setModuleNote('m1', 'Uno'));
+        act(() => result.current.setModuleNote('m2', 'Dos'));
+        expect(result.current.progress.notes).toEqual({ m0: 'Previa', m1: 'Uno', m2: 'Dos' });
+      } finally {
+        setItem.mockRestore();
+      }
+    });
   });
 
   it('filters unknown module IDs from localStorage and clamps completionPercent to [0, 100]', () => {
