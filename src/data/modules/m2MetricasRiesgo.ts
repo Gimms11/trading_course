@@ -52,7 +52,7 @@ export const m2MetricasRiesgo: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Las cuatro métricas estándar de cualquier comité cuantitativo combinan retorno, dispersión y pérdidas extremas:',
+          text: 'Las cuatro métricas estándar de cualquier comité cuantitativo combinan retorno, dispersión y pérdidas extremas. En el cálculo del exceso de retorno empleamos la [[term:tasa-libre-de-riesgo|tasa libre de riesgo]] (en `02_metricas_riesgo.ipynb` se utiliza la serie histórica dinámica `DTB3` de FRED: letras del Tesoro a 3 meses, en lugar de asumir una tasa fija artificial):',
         },
         {
           type: 'formula',
@@ -85,6 +85,12 @@ export const m2MetricasRiesgo: CourseModule = {
           reality:
             'En estrategias diarias de baja frecuencia sobre ETFs líquidos, un Sharpe histórico superior a 1.5–2.0 suele ser señal de [[term:look-ahead-bias|look-ahead bias]], [[term:overfitting|overfitting]] o costos de transacción omitidos.',
         },
+        {
+          type: 'callout',
+          variant: 'note',
+          title: 'Por qué los desplomes ocurren más seguido de lo esperado (colas pesadas)',
+          text: 'Como enfatiza MIT `18.S096`, los retornos financieros diarios no siguen una campana de Gauss perfecta: presentan [[term:colas-pesadas|colas pesadas]]. Las caídas extremas (como octubre de 2008 o marzo de 2020) suceden con mucha mayor frecuencia de lo que sugeriría la desviación estándar promedio, por lo que nunca debes evaluar una estrategia mirando solo su volatilidad sin revisar el Maximum Drawdown histórico.',
+        },
       ],
     },
     {
@@ -94,7 +100,14 @@ export const m2MetricasRiesgo: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'La verdadera diversificación no consiste en tener muchos tickers distintos, sino en combinar activos que **no caigan al mismo tiempo**. La [[term:correlacion|correlación]] mide ese co-movimiento lineal entre -1 y +1.',
+          text: 'La verdadera diversificación no consiste en tener muchos tickers distintos, sino en combinar activos que **no caigan al mismo tiempo**. La [[term:correlacion|correlación]] mide ese co-movimiento lineal entre -1 y +1. La ecuación clásica de varianza de un portafolio de dos activos (MIT `15.401`) muestra por qué ocurre la magia matemática:',
+        },
+        {
+          type: 'formula',
+          latex: '\\sigma_p^2 = w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + 2 w_1 w_2 \\rho \\sigma_1 \\sigma_2',
+          label: 'Varianza de un portafolio de dos activos (MIT 15.401)',
+          explanation:
+            'Mientras la correlación ρ sea menor que +1, el término cruzado achica el riesgo total por debajo del promedio ponderado de las volatilidades individuales.',
         },
         {
           type: 'bullets',
@@ -119,7 +132,7 @@ export const m2MetricasRiesgo: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Antes de usar librerías de alto nivel como `quantstats`, conviene escribir las fórmulas una vez a mano para saber exactamente qué denominador y qué tasa libre de riesgo (`rf`) emplea cada métrica.',
+          text: 'Antes de usar librerías de alto nivel como `quantstats`, conviene escribir las fórmulas una vez a mano para saber exactamente qué denominador y qué [[term:tasa-libre-de-riesgo|tasa libre de riesgo]] (`rf`) emplea cada métrica. En el cuaderno `02_metricas_riesgo.ipynb` comparamos esta función manual directamente frente a la salida de `QuantStats` usando la serie diaria real `DTB3` de FRED (`notebooks/data/fred_dtb3_dgs20_2005_2025.csv`).',
         },
         {
           type: 'colab',
@@ -179,16 +192,17 @@ def resumen_riesgo(retornos: pd.Series, rf_anual: float = 0.02, ppy: int = 252) 
   quiz: [
     {
       id: 'm2-q1',
-      prompt: '¿Qué diferencia principal existe entre el Ratio de Sharpe y el Ratio de Sortino?',
+      prompt:
+        'Dos estrategias logran el mismo CAGR de 12% anual con igual tasa libre de riesgo y caídas máximas parecidas, pero la Estrategia A tuvo dos meses extraordinarios de +15% que dispararon su desviación estándar total. ¿Qué métrica distingue mejor que esa dispersión adicional provino de ganancias y no de pérdidas?',
       options: [
-        'Sortino ignora la tasa libre de riesgo mientras Sharpe siempre usa 5%.',
-        'Sortino penaliza únicamente la volatilidad negativa (caídas), mientras Sharpe penaliza tanto volatilidad alcista como bajista.',
-        'Sharpe solo sirve para bonos y Sortino solo para oro.',
-        'Sortino se calcula con precios sin ajustar.',
+        'El Ratio de Sharpe, porque solo mide volatilidad negativa.',
+        'El Ratio de Sortino, porque penaliza únicamente las desviaciones por debajo del umbral objetivo sin castigar los saltos alcistas.',
+        'La volatilidad anualizada, porque siempre es menor cuando hay saltos positivos.',
+        'El expense ratio del ETF subyacente.',
       ],
       correctIndex: 1,
       explanation:
-        'Una estrategia con fuertes saltos positivos tendrá mayor desviación estándar total (menor Sharpe), pero no debe ser castigada por ganar más rápido de lo esperado: eso mide Sortino.',
+        'Sharpe castiga por igual la volatilidad alcista y bajista, reduciendo el puntaje de la Estrategia A por haber subido con fuerza. Sortino mantiene solo el riesgo a la baja en el denominador, premiando la asimetría positiva.',
     },
     {
       id: 'm2-q2',
@@ -205,16 +219,17 @@ def resumen_riesgo(retornos: pd.Series, rf_anual: float = 0.02, ppy: int = 252) 
     },
     {
       id: 'm2-q3',
-      prompt: '¿Por qué combinar `SPY` (50%) y `QQQ` (50%) ofrece mucha menos diversificación que combinar `SPY` con `TLT` o `GLD`?',
+      prompt:
+        'En 2022, un portafolio clásico 60% `SPY` / 40% `TLT` cayó con mucha más fuerza que en crisis previas como 2008. De acuerdo con la fórmula de varianza de dos activos, ¿qué cambió en el régimen de mercado?',
       options: [
-        'Porque `QQQ` tiene un expense ratio demasiado bajo.',
-        'Porque `SPY` y `QQQ` tienen una correlación históricamente muy alta y comparten gran exposición al mismo riesgo bursátil estadounidense.',
-        'Porque `TLT` nunca puede bajar de precio.',
-        'Porque los bonos no utilizan DatetimeIndex.',
+        'La correlación ρ(`SPY`, `TLT`) pasó de negativa/baja a positiva por el shock de inflación y tasas, aumentando el término cruzado `2 w₁ w₂ ρ σ₁ σ₂` y debilitando la diversificación.',
+        'Los bonos `TLT` dejaron de tener precio ajustado en bolsa.',
+        'El peso `w₂` de `TLT` dejó de sumar 100% con `SPY`.',
+        'La tasa libre de riesgo pasó a ser negativa en EE. UU.',
       ],
-      correctIndex: 1,
+      correctIndex: 0,
       explanation:
-        'La reducción de volatilidad requiere activos con correlación baja o negativa. `SPY` y `QQQ` se mueven de forma muy similar en la mayoría de los regímenes de mercado.',
+        'Cuando acciones (`SPY`) y bonos largos (`TLT`) caen juntos, su correlación ρ se vuelve positiva y ambos pierden simultáneamente. El término cruzado suma riesgo en lugar de compensarlo, motivo por el cual el Dual Momentum incorpora un filtro de tendencia y refugio en `SHY`.',
     },
   ],
   sources: [

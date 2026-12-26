@@ -28,8 +28,8 @@ export const m5PaperTrading: CourseModule = {
         {
           type: 'bullets',
           items: [
-            '**[[term:out-of-sample|Out-of-Sample (OOS)]]**: reservas los últimos años (por ejemplo, 2021–2025) sin tocarlos mientras defines reglas y parámetros en el bloque previo. Se evalúa una sola vez al final como prueba honesta.',
-            '**[[term:walk-forward|Walk-Forward]]**: divides la historia en ventanas deslizantes consecutivas (ejemplo: 4 años de calibración / 1 año de prueba). Avanzando paso a paso simulas cómo habría evolucionado la estrategia tomando decisiones reales sin conocer el futuro.',
+            '**[[term:out-of-sample|Out-of-Sample (OOS)]]**: en `05_ejecucion_alpaca.ipynb` dividimos el historial real en bloque de investigación (`2006–2019`) y prueba fuera de muestra (`2020–2025`, incluyendo COVID 2020 y shock de tasas 2022) sin tocar parámetros después de ver el resultado.',
+            '**[[term:walk-forward|Walk-Forward]]**: el mismo cuaderno ejecuta ventanas deslizantes consecutivas de **4 años In-Sample / 1 año Out-of-Sample (`4a IS / 1a OOS`)** para simular cómo se comporta la estrategia avanzando año a año sin conocer el futuro.',
           ],
         },
         {
@@ -57,6 +57,12 @@ export const m5PaperTrading: CourseModule = {
             '**Generación del plan de órdenes (Dry-Run)**: comparas los pesos objetivo con las posiciones actuales en el broker, calculas las órdenes netas de venta/compra y guardas el plan en logs estructurados (JSON).',
             '**Primer día hábil del mes siguiente (09:45–10:15 ET)**: una vez estabilizado el [[term:bid-ask-spread|spread]] de apertura, ejecutas primero las ventas (para liberar efectivo) y luego las compras, preferentemente con órdenes [[term:limit-order|Limit]] cercanas al precio medio.',
           ],
+        },
+        {
+          type: 'callout',
+          variant: 'note',
+          title: 'Liquidación T+1 en EE. UU. (SEC, mayo de 2024)',
+          text: 'Desde el 28 de mayo de 2024, las acciones y ETFs estadounidenses liquidan bajo ciclo **T+1** (un día hábil después de la ejecución, en lugar de T+2). En cuentas de efectivo sin margen, vender un ETF el primer día hábil libera poder de compra liquidado recién al siguiente día hábil (`T+1`); respeta el orden **ventas primero, compras después** y verifica el efectivo disponible antes de enviar órdenes de compra para evitar rechazos o infracciones de buena fe (good-faith violation).',
         },
       ],
     },
@@ -151,7 +157,7 @@ def ejecutar_plan_ordenes(plan: list[dict], periodo: str) -> None:
         client.submit_order(order_data=req)
         print(f"[PAPER SENT] {cid} @ {datetime.now(timezone.utc).isoformat()}")`,
           caption:
-            'Tanto el ejemplo como el notebook utilizan `MarketOrderRequest` con `paper=True` y `client_order_id` determinístico para inspeccionar la cuenta, calcular posiciones objetivo y evitar duplicados; para órdenes limitadas en horario regular puedes sustituirla por `LimitOrderRequest` con precio límite explícito.',
+            'Tanto el ejemplo como el notebook utilizan `MarketOrderRequest` con `paper=True` y `client_order_id` determinístico para inspeccionar la cuenta, calcular posiciones objetivo y evitar duplicados. Además, el cuaderno `05_ejecucion_alpaca.ipynb` incluye un helper opcional con `LimitOrderRequest` que aplica un collar alrededor del precio medio (`midpoint`) del Bid/Ask para acotar el slippage en horario regular.',
         },
         {
           type: 'myth-vs-reality',
@@ -172,42 +178,45 @@ def ejecutar_plan_ordenes(plan: list[dict], periodo: str) -> None:
   quiz: [
     {
       id: 'm5-q1',
-      prompt: '¿Qué propiedad garantiza la idempotencia mediante `client_order_id` en un worker de rebalanceo mensual?',
+      prompt:
+        'Tu worker mensual genera el `client_order_id` usando `datetime.now().strftime("%Y-%m")`. La señal se calcula el 31 de enero a las 16:30 ET, pero un reintento del cron ocurre el 1 de febrero a las 09:45 ET tras un timeout. ¿Qué falla grave sucede?',
       options: [
-        'Que la orden siempre se ejecute a un precio más barato que el cierre.',
-        'Que si el cron se re-ejecuta tras un timeout de red, el broker no cree órdenes duplicadas para el mismo rebalanceo.',
-        'Que no sea necesario usar variables de entorno para las API keys.',
-        'Que el backtest tenga cero drawdown histórico.',
+        'Ninguna, porque Alpaca detecta automáticamente que ambos días son consecutivos.',
+        'La clave cambia de `2025-01` a `2025-02`, rompiendo la idempotencia y pudiendo enviar órdenes duplicadas para el mismo rebalanceo.',
+        'El SDK `alpaca-py` cambia automáticamente de `paper=True` a cuenta real.',
+        'El script borra el historial de precios ajustados.',
       ],
       correctIndex: 1,
       explanation:
-        'Un identificador determinístico por período/símbolo/lado evita efectos secundarios duplicados ante reintentos automáticos o ejecuciones accidentales.',
+        'La clave idempotente debe derivarse de la **fecha de la señal** (por ejemplo, el cierre mensual `2025-01-31`), nunca del reloj actual de ejecución (`datetime.now()`), para que los reintentos que cruzan la medianoche o el cambio de mes compartan exactamente el mismo identificador.',
     },
     {
       id: 'm5-q2',
-      prompt: '¿Por qué es un error ajustar los parámetros de una estrategia después de inspeccionar repetidamente el período Out-of-Sample?',
+      prompt:
+        'En una cuenta de efectivo sin margen (con liquidación estadounidense T+1), deseas vender $5,000 de `SPY` y comprar $5,000 de `GLD`. ¿Por qué debes ejecutar y confirmar primero las ventas antes de enviar las órdenes de compra?',
       options: [
-        'Porque `alpaca-py` bloquea automáticamente la cuenta.',
-        'Porque el conjunto Out-of-Sample queda contaminado e incorporado implícitamente al ajuste, perdiendo su valor como prueba independiente.',
-        'Porque el DataFrame cambia su índice a UTC.',
-        'Porque aumenta el expense ratio de los ETFs.',
+        'Porque `GLD` solo abre una hora después que `SPY`.',
+        'Para liberar el poder de compra real y evitar que las órdenes de compra sean rechazadas por fondos insuficientes o generen una infracción por operar con efectivo no liquidado.',
+        'Porque las órdenes de venta no tienen bid-ask spread.',
+        'Porque `LimitOrderRequest` no funciona para compras.',
       ],
       correctIndex: 1,
       explanation:
-        'En el instante en que modificas decisiones mirando el OOS, vuelves a introducir sobreajuste y ya no tienes una estimación honesta de desempeño futuro.',
+        'Sin margen, primero necesitas liberar efectivo con las ventas y confirmar su ejecución (y considerar el ciclo T+1 si operas con efectivo liquidado) antes de comprometer ese mismo capital en nuevas compras.',
     },
     {
       id: 'm5-q3',
-      prompt: '¿Dónde deben residir las credenciales `APCA_API_KEY_ID` y `APCA_API_SECRET_KEY` en un proyecto compartido en GitHub o Colab?',
+      prompt:
+        'Tu backtest muestra un Sharpe de **1.6** en In-Sample (`2006–2019`), pero al ejecutar por primera vez el bloque Out-of-Sample reservado (`2020–2025`) el Sharpe se desploma a **-0.1**. ¿Cuál es el diagnóstico más probable y la acción correcta?',
       options: [
-        'Escritas directamente como constantes string en el archivo principal.',
-        'Dentro de un archivo `config.py` subido al repositorio.',
-        'Exclusivamente en variables de entorno locales (`.env` ignorado por Git) o en Secrets de Google Colab (`google.colab.userdata`).',
-        'En el README para que otros compañeros puedan probar la misma cuenta.',
+        'Faltan más filtros de `SMA` y indicadores hasta que el bloque `2020–2025` vuelva a ser positivo.',
+        'Diagnóstico probable de overfitting o cambio estructural no soportado por la regla; no debes re-optimizar sobre el OOS, sino revisar hipótesis, costos y robustez desde cero y considerar un nuevo período de validación.',
+        'Desactivar `DRY_RUN=True` de inmediato para compensar la diferencia en tiempo real.',
+        'Cambiar `paper=True` a `paper=False` para obtener mejor liquidez.',
       ],
-      correctIndex: 2,
+      correctIndex: 1,
       explanation:
-        'Las claves de API jamás deben versionarse ni compartirse. Usar `.env` excluido en `.gitignore` y Colab Secrets previene exposiciones accidentales.',
+        'Una caída tan brusca entre In-Sample (1.6) y Out-of-Sample (-0.1) es la señal clásica de que el modelo memorizó ruido del pasado. Ajustar parámetros mirando el OOS contaminaría la prueba; corresponde replantear la hipótesis y validar con datos nuevos o Paper Trading.',
     },
   ],
   sources: [

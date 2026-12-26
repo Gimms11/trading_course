@@ -30,8 +30,14 @@ export const m1EtfsSeries: CourseModule = {
           items: [
             '**[[term:bid-ask-spread|Bid-Ask Spread]]**: en ETFs masivos como `SPY` o `QQQ` suele rondar 1 [[term:bps]] o menos en horario regular. En fondos temáticos pequeños puede superar 20–50 bps.',
             '**[[term:tracking-error|Tracking Error]]**: desviación entre el rendimiento diario del ETF y el de su índice subyacente. Se origina por costos de gestión, retenciones fiscales sobre dividendos y fricciones de replicación.',
-            '**Liquidez en la primera y última media hora**: el spread tiende a ampliarse en la apertura (09:30–09:45 ET) mientras los creadores de mercado fijan precios sobre los activos subyacentes.',
+            '**Liquidez en la primera y última media hora**: el spread tiende a ampliarse en la apertura (09:30–09:45 ET) mientras los [[term:creador-de-mercado|creadores de mercado]] fijan precios sobre los activos subyacentes.',
           ],
+        },
+        {
+          type: 'callout',
+          variant: 'note',
+          title: 'Por qué el precio de un ETF no se dispara lejos de su canasta (creación y rescate)',
+          text: 'Cada ETF tiene un valor real diario de su canasta subyacente conocido como NAV (Net Asset Value, o valor por participación). Si el precio en bolsa sube por encima del NAV, los participantes autorizados y [[term:creador-de-mercado|creadores de mercado]] compran los activos de la canasta, entregan ese bloque al emisor para **crear** nuevas participaciones del ETF y las venden hasta cerrar la brecha. Cuando el ETF cotiza por debajo del NAV ocurre el proceso inverso (**rescate**), manteniendo su precio firmemente anclado al valor real de los activos.',
         },
         {
           type: 'myth-vs-reality',
@@ -54,7 +60,7 @@ export const m1EtfsSeries: CourseModule = {
           type: 'bullets',
           items: [
             '**[[term:split|Split (desdoblamiento)]]**: si un ETF cotiza a $400 y ejecuta un split 4-por-1, el precio nominal pasa de $400 a $100 de un día para otro, pero cada tenedor recibe 4 participaciones en lugar de 1. Tu patrimonio no cambió, aunque un `Close` sin ajustar mostraría un desplome falso de -75%.',
-            '**[[term:dividendo|Dividendos]]**: cuando un ETF reparte $2 en efectivo por participación, el precio de mercado se ajusta hacia abajo aproximadamente $2 en la fecha ex-dividendo. En un portafolio real ese efectivo permanece en tu cuenta.',
+            '**[[term:dividendo|Dividendos]]**: cuando un ETF reparte $2 en efectivo por participación, el precio de mercado se ajusta hacia abajo aproximadamente $2 en la [[term:fecha-ex-dividendo|fecha ex-dividendo]]. En un portafolio real ese efectivo permanece en tu cuenta.',
           ],
         },
         {
@@ -65,7 +71,7 @@ export const m1EtfsSeries: CourseModule = {
           type: 'callout',
           variant: 'warning',
           title: 'Por qué los bonos (TLT, SHY) requieren especialmente precio ajustado',
-          text: 'Gran parte del retorno histórico de los ETFs de renta fija como `TLT` y `SHY` proviene de sus distribuciones mensuales de intereses, no de la subida del precio nominal. Evaluar `SHY` sin precios ajustados arrojaría un retorno cercano a cero y distorsionaría por completo el [[term:dual-momentum|Dual Momentum]].',
+          text: 'Gran parte del retorno histórico de los ETFs de renta fija como `TLT` y `SHY` proviene de sus distribuciones mensuales de intereses, no de la subida del precio nominal. En nuestro snapshot real del `2005-01-03` (`notebooks/data/etf_close_vs_adj_2005_2025.csv`), `TLT` cerró en **88.74** sin ajustar frente a **43.0101** en precio ajustado: ignorar esa diferencia arruinaría el [[term:dual-momentum|Dual Momentum]].',
         },
       ],
     },
@@ -76,7 +82,7 @@ export const m1EtfsSeries: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'En finanzas cuantitativas rara vez modelamos precios directamente porque sus niveles no son estacionarios (un precio de $50 en 2010 no es comparable en escala absoluta con $550 hoy). Convertimos los precios en retornos mediante una de estas dos definiciones:',
+          text: 'En finanzas cuantitativas rara vez modelamos precios directamente porque carecen de [[term:estacionariedad|estacionariedad]] (un nivel de $50 en 2010 no tiene la misma escala ni dispersión absoluta que $550 hoy; en términos simples, su promedio cambia con el tiempo). Convertimos los precios en retornos mediante una de estas dos definiciones:',
         },
         {
           type: 'formula',
@@ -159,7 +165,7 @@ def descargar_cierres_ajustados(tickers: list[str], start: str) -> pd.DataFrame:
     cierres = cierres.sort_index().ffill().dropna()
     return cierres[tickers]
 
-precios = descargar_cierres_ajustados(TICKERS, start="2015-01-01")
+precios = descargar_cierres_ajustados(TICKERS, start="2005-01-01")
 ret_simple = precios.pct_change().dropna()
 ret_log = np.log(precios / precios.shift(1)).dropna()
 
@@ -167,6 +173,12 @@ print("Rango:", precios.index.min().date(), "->", precios.index.max().date())
 print("Filas alineadas:", len(ret_simple))`,
           caption:
             'Usamos `ffill()` solo para huecos técnicos puntuales y luego `dropna()` al inicio para que todos los ETFs arranquen en la misma fecha.',
+        },
+        {
+          type: 'callout',
+          variant: 'note',
+          title: 'Auditoría de calidad de datos y respaldo CSV reproducible (2005–2025)',
+          text: 'Siguiendo la disciplina de limpieza de Stefan Jansen y Georgia Tech CS 7646, el cuaderno `01_datos_y_retornos.ipynb` verifica tres controles antes de calcular cualquier métrica: ausencia de valores nulos (`isna().sum()`), fechas duplicadas (`index.duplicated().sum()`) y saltos diarios extremos (`abs(r) > 0.15`, que pueden revelar splits mal ajustados). Si `yfinance` falla por límites HTTP 429 o falta de red, el loader usa un respaldo de 3 niveles leyendo `notebooks/data/etf_daily_adjusted_2005_2025.csv` y `notebooks/data/etf_close_vs_adj_2005_2025.csv` (5,283 sesiones reales de `2005-01-03` a `2025-12-31`).',
         },
         {
           type: 'callout',
@@ -187,42 +199,45 @@ print("Filas alineadas:", len(ret_simple))`,
   quiz: [
     {
       id: 'm1-q1',
-      prompt: '¿Qué ocurre si calculas el retorno de `TLT` o `SHY` usando `Close` sin ajustar en lugar de precios ajustados?',
+      prompt:
+        'Posees 1 participación de un ETF que cierra en $100.00 el día previo. Al día siguiente, en la fecha ex-dividendo, reparte $2.00 en efectivo y su precio en bolsa abre y cierra en $98.00 (sin movimiento real de mercado). ¿Cuál es tu retorno total real ese día y qué mostraría un `Close` sin ajustar?',
       options: [
-        'Obtienes un retorno idéntico porque los bonos no reparten efectivo.',
-        'Subestimas significativamente el retorno total porque ignoras las distribuciones periódicas de dividendos/intereses.',
-        'Se duplica automáticamente la volatilidad del ETF.',
-        'Se elimina el bid-ask spread de la serie histórica.',
+        'Retorno real -2.0% y `Close` sin ajustar -2.0%, porque el dividendo se pierde.',
+        'Retorno real 0.0% ($98 en ETF + $2 en efectivo), mientras que `Close` sin ajustar mostraría falsamente -2.0%.',
+        'Retorno real +2.0%, mientras que `Close` sin ajustar mostraría 0.0%.',
+        'Ambos mostrarían 0.0% porque las bolsas ocultan automáticamente los dividendos del precio.',
       ],
       correctIndex: 1,
       explanation:
-        'En ETFs de renta fija, la mayor parte del retorno proviene de sus distribuciones periódicas; usar precios sin ajustar pierde esa fuente clave de rendimiento.',
+        'Tu patrimonio total pasa de $100 a $98 en acciones más $2 en efectivo = $100 (0.0% de retorno real). El precio ajustado corrige este salto mecánico de la fecha ex-dividendo para que el backtest no registre una pérdida inexistente.',
     },
     {
       id: 'm1-q2',
-      prompt: '¿Cuál es la ventaja matemática clave del retorno simple frente al logarítmico al construir un portafolio?',
+      prompt:
+        'En un mismo mes tienes un portafolio con 50% en `SPY` y 50% en `TLT`. Si ese mes `SPY` gana +10% y `TLT` cae -4%, ¿cuál es el retorno exacto del portafolio usando retornos simples?',
       options: [
-        'El retorno simple es estrictamente aditivo a lo largo de varios días.',
-        'El retorno simple nunca puede ser negativo.',
-        'El retorno simple de un portafolio en una fecha dada es exactamente el promedio ponderado de los retornos simples de sus activos.',
-        'El retorno simple no requiere dividir por el precio anterior.',
+        '+3.00% exacto (0.50 × 10% + 0.50 × (-4%)).',
+        '+6.00% exacto (sumando ambos retornos).',
+        'No puede calcularse sin convertir primero a retornos logarítmicos.',
+        '+2.80% debido al volatility drag dentro del mismo mes.',
       ],
-      correctIndex: 2,
+      correctIndex: 0,
       explanation:
-        'Los retornos simples son lineales en la sección transversal (activos del portafolio en la misma fecha), mientras que los logarítmicos son lineales en la dimensión temporal.',
+        'Los retornos simples son exactamente lineales en la sección transversal (entre activos en la misma fecha): el retorno del portafolio es el promedio ponderado `0.50 × 0.10 + 0.50 × (-0.04) = +0.03` (+3.00%).',
     },
     {
       id: 'm1-q3',
-      prompt: 'Al alinear series descargadas con `yfinance`, ¿por qué debemos evitar `.bfill()`?',
+      prompt:
+        'Descargas precios desde 2005 para un ETF antiguo (`SPY`) y uno que recién salió al mercado en 2015. Si aplicas `precios.bfill()` para eliminar los `NaN` iniciales entre 2005 y 2014, ¿qué distorsión grave introduces?',
       options: [
-        'Porque `bfill()` borra la columna de fechas.',
-        'Porque copia precios futuros hacia el pasado, contaminando el historial con look-ahead bias.',
-        'Porque solo funciona con datos intradía de 1 minuto.',
-        'Porque transforma el DataFrame en una lista de Python.',
+        'Ninguna, porque el precio de lanzamiento de 2015 es una buena aproximación del pasado.',
+        'Creas un activo artificial que no existía en 2005–2014, copiando su precio futuro de 2015 con volatilidad cero (look-ahead bias) y alterando sus señales y correlaciones.',
+        'Duplicas el número de dividendos registrados en `SPY`.',
+        'Conviertes automáticamente el ETF de 2015 en un bono del Tesoro.',
       ],
       correctIndex: 1,
       explanation:
-        'Rellenar hacia atrás propaga información futura hacia fechas donde ese precio no era conocido; en finanzas solo se permite `ffill()` (forward fill) con precaución.',
+        'Usar `.bfill()` inventa un historial plano igual al primer precio futuro disponible: introduce información que no existía en el mercado y genera retornos falsos de 0% con volatilidad artificialmente nula.',
     },
   ],
   sources: [

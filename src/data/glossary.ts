@@ -55,7 +55,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Expense Ratio (Comisión anual de gestión)',
     category: 'Mercado',
     shortDef:
-      'Porcentaje anual que descuenta el emisor del ETF por administrarlo y replicar su índice. Se deduce gradualmente del valor liquidativo del fondo, no como un cargo separado en tu cuenta.',
+      'Porcentaje anual que descuenta el emisor del ETF por administrarlo y replicar su índice. Se descuenta día a día directamente del precio interno de cada participación del fondo, no como un cargo separado en tu cuenta.',
     formula: '\\text{Costo anual} \\approx \\text{Capital} \\times \\text{Expense Ratio}',
     moduleId: 'm0',
   },
@@ -122,7 +122,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Volatility Drag (Arrastre por volatilidad)',
     category: 'Matemática',
     shortDef:
-      'Brecha negativa entre el retorno promedio aritmético y el retorno compuesto real (geométrico) causada por la asimetría porcentual entre pérdidas y ganancias. A mayor volatilidad, mayor es esta pérdida de eficiencia.',
+      'Brecha negativa entre el retorno promedio simple (μ) y el retorno compuesto real (g) provocada por la asimetría porcentual entre pérdidas y ganancias. Cuanto mayor es la volatilidad o dispersión anual de los retornos (σ), mayor es la pérdida de crecimiento efectivo.',
     formula: 'g \\approx \\mu - \\frac{\\sigma^2}{2}',
     moduleId: 'm0',
   },
@@ -140,6 +140,48 @@ export const GLOSSARY: GlossaryEntry[] = [
     category: 'Matemática',
     shortDef:
       'Técnica que aplica operaciones matemáticas sobre arreglos o series completas en código compilado (C/NumPy) en lugar de iterar fila por fila con bucles for de Python, logrando mayor velocidad y legibilidad.',
+    moduleId: 'm0',
+  },
+  {
+    id: 'indice',
+    term: 'Índice de referencia (Benchmark)',
+    category: 'Mercado',
+    shortDef:
+      'Canasta teórica y reglada de activos (como el S&P 500) cuyo valor resume la evolución de un mercado o segmento. No se compra directamente: sirve como vara de medición y como objetivo que replican ETFs como SPY.',
+    moduleId: 'm0',
+  },
+  {
+    id: 'renta-variable-fija',
+    term: 'Renta variable vs. renta fija',
+    category: 'Mercado',
+    shortDef:
+      'Las acciones son renta variable porque su retorno depende de ganancias futuras inciertas y no prometen un pago fijo. Los bonos son renta fija porque establecen de antemano cupones periódicos y una fecha de vencimiento para devolver el principal, aunque su precio de mercado también fluctúa.',
+    moduleId: 'm0',
+  },
+  {
+    id: 'duracion',
+    term: 'Duración (de un bono o ETF de bonos)',
+    category: 'Riesgo',
+    shortDef:
+      'Sensibilidad aproximada del precio de un bono ante cambios en las tasas de interés. Cuando las tasas suben 1 punto porcentual, un ETF de bonos con duración efectiva de 17 años (como TLT en ciertos períodos) puede caer aproximadamente 17% en precio.',
+    formula: '\\frac{\\Delta P}{P} \\approx -D \\cdot \\Delta y',
+    moduleId: 'm0',
+  },
+  {
+    id: 'libro-de-ordenes',
+    term: 'Libro de órdenes (Order Book)',
+    category: 'Mercado',
+    shortDef:
+      'Registro en tiempo real mantenido por la bolsa que lista todas las órdenes de compra pendientes (lado Bid, ordenadas de mayor a menor precio) y las órdenes de venta pendientes (lado Ask, ordenadas de menor a mayor precio), junto con el volumen disponible en cada nivel.',
+    moduleId: 'm0',
+  },
+  {
+    id: 'curva-de-capital',
+    term: 'Curva de capital (Equity Curve)',
+    category: 'Matemática',
+    shortDef:
+      'Serie temporal que grafica cómo evoluciona el valor total de tu cuenta (por ejemplo, partiendo de $10,000) a medida que se acumulan los retornos de cada período.',
+    formula: 'C_t = C_0 \\prod_{s=1}^{t}(1 + r_s)',
     moduleId: 'm0',
   },
 
@@ -187,6 +229,30 @@ export const GLOSSARY: GlossaryEntry[] = [
     formula: 'r_t^{\\log} = \\ln\\left(\\frac{P_t}{P_{t-1}}\\right)',
     moduleId: 'm1',
   },
+  {
+    id: 'creador-de-mercado',
+    term: 'Creador de mercado (Market Maker)',
+    category: 'Mercado',
+    shortDef:
+      'Participante institucional que publica cotizaciones continuas de compra (Bid) y venta (Ask) para proveer liquidez. En los ETFs, los participantes autorizados pueden crear o rescatar bloques de participaciones para mantener el precio de mercado muy cerca del valor real de la canasta subyacente.',
+    moduleId: 'm1',
+  },
+  {
+    id: 'fecha-ex-dividendo',
+    term: 'Fecha ex-dividendo',
+    category: 'Mercado',
+    shortDef:
+      'Primer día hábil en que un ETF o acción cotiza sin derecho a cobrar el dividendo recién anunciado. Por esa razón, su precio de apertura suele ajustarse a la baja en un monto aproximado al dividendo repartido.',
+    moduleId: 'm1',
+  },
+  {
+    id: 'estacionariedad',
+    term: 'Estacionariedad',
+    category: 'Matemática',
+    shortDef:
+      'Propiedad estadística de una serie temporal cuyas características (como media y dispersión) no cambian drásticamente con el paso del tiempo. Los precios nominales rara vez son estacionarios; los retornos porcentuales permiten comparar períodos distintos en una misma escala.',
+    moduleId: 'm1',
+  },
 
   // Module 2: Risk metrics
   {
@@ -203,7 +269,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Ratio de Sharpe',
     category: 'Riesgo',
     shortDef:
-      'Retorno en exceso obtenido sobre la tasa libre de riesgo por cada unidad de volatilidad total asumida. Permite comparar estrategias con distintos niveles de riesgo en una misma escala.',
+      'Retorno en exceso obtenido por encima de la tasa libre de riesgo (Rf, el rendimiento que ofrece un bono del Tesoro muy corto como referencia sin asumir riesgo bursátil) por cada unidad de volatilidad total asumida. Permite comparar estrategias con distintos niveles de riesgo en una misma escala.',
     formula: 'S = \\frac{\\mu - R_f}{\\sigma}',
     moduleId: 'm2',
   },
@@ -248,8 +314,24 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Correlación',
     category: 'Riesgo',
     shortDef:
-      'Indicador estadístico entre -1 y +1 que mide el grado de co-movimiento lineal entre dos series de retornos. Combinar activos con baja o negativa correlación reduce la volatilidad agregada del portafolio.',
+      'Indicador entre -1 y +1 que normaliza qué tan juntos tienden a subir o bajar dos activos respecto a sus promedios (covarianza dividida por el producto de sus volatilidades). Valores cercanos a 0 o negativos reducen las sacudidas combinadas del portafolio.',
     formula: '\\rho_{X,Y} = \\frac{\\operatorname{Cov}(X, Y)}{\\sigma_X \\sigma_Y}',
+    moduleId: 'm2',
+  },
+  {
+    id: 'tasa-libre-de-riesgo',
+    term: 'Tasa libre de riesgo',
+    category: 'Riesgo',
+    shortDef:
+      'Rendimiento de referencia que se obtiene sin asumir riesgo de mercado bursátil ni riesgo crediticio relevante, usualmente aproximado por letras del Tesoro de EE. UU. a 3 meses (serie DTB3 de FRED) o ETFs ultracortos.',
+    moduleId: 'm2',
+  },
+  {
+    id: 'colas-pesadas',
+    term: 'Colas pesadas (Fat Tails)',
+    category: 'Riesgo',
+    shortDef:
+      'Fenómeno estadístico por el cual las caídas o subidas extremas en el mercado ocurren con mucha mayor frecuencia de lo que predice una distribución normal (campana de Gauss). Explica por qué el drawdown real suele superar estimaciones ingenuas basadas solo en la volatilidad promedio.',
     moduleId: 'm2',
   },
 
@@ -291,7 +373,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Slippage (Deslizamiento)',
     category: 'Ejecución',
     shortDef:
-      'Diferencia entre el precio teórico esperado por el modelo al generar una señal y el precio real al que se ejecuta la orden en el mercado debido a spread, latencia o profundidad limitada.',
+      'Diferencia entre el precio teórico esperado por el modelo al generar una señal y el precio real al que se ejecuta la orden en el mercado debido al spread, la latencia o la falta de suficientes acciones disponibles al mejor precio.',
     moduleId: 'm3',
   },
   {
@@ -308,8 +390,8 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: 'Turnover (Rotación)',
     category: 'Backtesting',
     shortDef:
-      'Fracción del portafolio que se compra y vende durante un período determinado (habitualmente anual). Un turnover elevado multiplica el impacto acumulado de comisiones, spread y slippage.',
-    formula: '\\text{Turnover} = \\frac{1}{2} \\sum_i |w_{i,t} - w_{i,t-1}|',
+      'Fracción del portafolio que cambia de posición en un período. El turnover unidireccional (one-way) usa el factor 1/2 para evitar contar dos veces el mismo rebalanceo (vender 50% y comprar 50% = 0.50 one-way), mientras que los costos de transacción se aplican al monto bruto operado en ambas piernas (Σ|Δw| = 2 × one-way).',
+    formula: '\\text{Turnover}_{\\text{one-way}} = \\frac{1}{2} \\sum_i |w_{i,t} - w_{i,t-1}|',
     moduleId: 'm3',
   },
 
@@ -355,6 +437,30 @@ export const GLOSSARY: GlossaryEntry[] = [
     category: 'Estrategia',
     shortDef:
       'Proceso periódico (por ejemplo, mensual) mediante el cual se ajustan las posiciones del portafolio para volver a alinear los pesos reales con los pesos objetivo calculados por la estrategia.',
+    moduleId: 'm4',
+  },
+  {
+    id: 'buy-and-hold',
+    term: 'Buy & Hold (Comprar y mantener)',
+    category: 'Estrategia',
+    shortDef:
+      'Estrategia pasiva de referencia que compra un activo o índice (como SPY) y lo mantiene durante todo el horizonte sin rotar ni salir a efectivo en caídas. Sirve como benchmark natural para verificar si una estrategia activa aporta valor real.',
+    moduleId: 'm4',
+  },
+  {
+    id: 'venta-en-corto',
+    term: 'Venta en corto (Short Selling)',
+    category: 'Ejecución',
+    shortDef:
+      'Operación que busca beneficiarse de la caída de un activo pidiéndolo prestado al broker para venderlo hoy y recomprarlo más adelante. Implica costos de préstamo y riesgo de pérdidas ilimitadas si el precio sube; la estrategia de este curso no utiliza ventas en corto (es long-only).',
+    moduleId: 'm4',
+  },
+  {
+    id: 'apalancamiento',
+    term: 'Apalancamiento (Leverage)',
+    category: 'Riesgo',
+    shortDef:
+      'Uso de dinero prestado o derivados para abrir posiciones cuyo tamaño supera el capital propio disponible (por ejemplo, 2x significa exponer $20,000 con $10,000). Multiplica tanto las ganancias como las pérdidas y aumenta el riesgo de liquidación; nuestra estrategia opera sin apalancamiento (1x máximo).',
     moduleId: 'm4',
   },
 

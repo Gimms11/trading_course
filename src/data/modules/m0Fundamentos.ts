@@ -78,10 +78,16 @@ export const m0Fundamentos: CourseModule = {
         {
           type: 'bullets',
           items: [
-            '**[[term:accion|Acción]]**: representa una pequeña fracción de propiedad sobre una empresa. Si compras una acción de Apple o Microsoft, te conviertes en socio minoritario: ganas si la empresa vale más o reparte [[term:dividendo|dividendos]], y pierdes si el mercado valora menos sus ganancias futuras.',
-            '**[[term:bono|Bono]]**: representa un préstamo. Cuando compras un bono del Tesoro de EE. UU., le prestas dinero al gobierno a cambio de un interés fijo periódico y la devolución del capital al vencimiento. Suelen comportarse con menor volatilidad que las acciones.',
-            '**[[term:etf|ETF]] (Exchange-Traded Fund)**: es una **canasta prearmada** de decenas, cientos o miles de activos empaquetada dentro de un solo [[term:ticker]]. En lugar de investigar y comprar 500 empresas una por una, compras una sola participación de esa canasta.',
+            '**[[term:accion|Acción]]** ([[term:renta-variable-fija|renta variable]]): representa una pequeña fracción de propiedad sobre una empresa. Si compras una acción de Apple o Microsoft, te conviertes en socio minoritario: ganas si la empresa vale más o reparte [[term:dividendo|dividendos]], y pierdes si el mercado valora menos sus ganancias futuras.',
+            '**[[term:bono|Bono]]** ([[term:renta-variable-fija|renta fija]]): representa un préstamo. Cuando compras un bono del Tesoro de EE. UU., le prestas dinero al gobierno a cambio de un interés fijo periódico y la devolución del capital al vencimiento. Su pago está pactado de antemano, pero su precio de mercado también sube y baja según las tasas de interés.',
+            '**[[term:etf|ETF]] (Exchange-Traded Fund)**: es una **canasta prearmada** de decenas, cientos o miles de activos empaquetada dentro de un solo [[term:ticker]]. En lugar de investigar y comprar 500 empresas una por una, compras una sola participación que replica un [[term:indice|índice de referencia]] (por ejemplo, el S&P 500).',
           ],
+        },
+        {
+          type: 'callout',
+          variant: 'note',
+          title: 'Por qué un bono largo (TLT) puede caer como una acción',
+          text: 'Que un bono sea de renta fija no significa que su precio nunca baje. Cuando las tasas de interés suben, los bonos antiguos que pagan intereses más bajos se vuelven menos atractivos y su precio cae para igualar el nuevo rendimiento. La sensibilidad del precio ante un cambio en las tasas se llama [[term:duracion|duración]] (medida en años). En ETFs de vencimiento muy largo como `TLT` (20+ años), un alza rápida de tasas de 2 puntos porcentuales puede provocar caídas superiores al 30%: en 2022, `TLT` registró un drawdown real de **-34.93%** según nuestro dataset histórico.',
         },
         {
           type: 'callout',
@@ -147,7 +153,7 @@ export const m0Fundamentos: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Un ticker no tiene un único precio instantáneo. En todo momento existen dos referencias activas en el libro de órdenes del mercado:',
+          text: 'Un ticker no tiene un único precio instantáneo. En todo momento existen dos referencias activas en el [[term:libro-de-ordenes|libro de órdenes]] del mercado:',
         },
         {
           type: 'bullets',
@@ -155,6 +161,17 @@ export const m0Fundamentos: CourseModule = {
             '**Bid (precio de demanda)**: lo máximo que un comprador está dispuesto a pagar ahora mismo. Es el precio que obtienes si vendes de inmediato.',
             '**Ask (precio de oferta)**: lo mínimo que un vendedor acepta cobrar ahora mismo. Es el precio que pagas si compras de inmediato.',
             '**[[term:bid-ask-spread|Bid-Ask Spread]]**: la distancia entre ambos (`Ask - Bid`). Si `SPY` cotiza en `599.98 / 600.00`, el spread es de apenas $0.02 (0.33 [[term:bps]]). En activos con poca [[term:liquidez]], el spread puede ser decenas de veces mayor.',
+          ],
+        },
+        {
+          type: 'table',
+          caption: 'Instantánea ilustrativa del [[term:libro-de-ordenes|libro de órdenes]] de SPY (spread = $0.02)',
+          headers: ['Nivel', 'Bid (Compra)', 'Volumen Bid', 'Ask (Venta)', 'Volumen Ask'],
+          rows: [
+            ['1 (mejor precio)', '$599.98', '1,200', '$600.00', '950'],
+            ['2', '$599.97', '2,400', '$600.01', '1,800'],
+            ['3', '$599.96', '3,100', '$600.02', '2,750'],
+            ['4', '$599.95', '4,500', '$600.03', '3,900'],
           ],
         },
         {
@@ -206,14 +223,14 @@ export const m0Fundamentos: CourseModule = {
         },
         {
           type: 'paragraph',
-          text: 'Sin embargo, el mercado real nunca entrega una tasa constante. La asimetría porcentual provoca un efecto contra-intuitivo: **una pérdida de 50% no se recupera con una ganancia de 50%**, sino que exige **+100%**. Cuando una estrategia oscila violentamente entre años muy buenos y años muy malos, sufre [[term:volatility-drag|volatility drag]]:',
+          text: 'Sin embargo, el mercado real nunca entrega una tasa constante. La asimetría porcentual provoca un efecto contra-intuitivo: **una pérdida de 50% no se recupera con una ganancia de 50%**, sino que exige **+100%**. Antes de ver la fórmula, llama **σ** (sigma) a la **desviación típica anual** de los retornos: cuánto suelen alejarse los resultados anuales respecto a su promedio **μ** (mu). Cuando una [[term:curva-de-capital|curva de capital]] oscila violentamente entre años muy buenos y años muy malos (σ alta), sufre [[term:volatility-drag|volatility drag]]:',
         },
         {
           type: 'formula',
           latex: 'g \\approx \\mu - \\frac{\\sigma^2}{2}',
           label: 'Aproximación entre retorno geométrico (g) y aritmético (μ)',
           explanation:
-            'Dos carteras con el mismo promedio aritmético μ = 8% generan resultados muy distintos: si una tiene volatilidad σ = 25%, su arrastre es aproximadamente 0.25² / 2 = 3.125% anual.',
+            'Dos carteras con el mismo promedio aritmético μ = 8% generan resultados muy distintos: si una tiene volatilidad (desviación típica anual) σ = 25%, su arrastre es aproximadamente 0.25² / 2 = 3.125% anual.',
         },
         {
           type: 'myth-vs-reality',
@@ -237,7 +254,7 @@ export const m0Fundamentos: CourseModule = {
           items: [
             '**`.pct_change()`**: calcula en una línea la variación porcentual respecto a la fila anterior (`(P_t / P_{t-1}) - 1`).',
             '**`.rolling(n).mean()`**: calcula una media móvil en una ventana deslizante de `n` períodos (equivalente a una window function SQL `OVER (ORDER BY date ROWS ...)`).',
-            '**`.cumprod()`**: acumula el producto de `(1 + r_t)` para reconstruir la curva de capital (equity curve) a partir de retornos diarios o mensuales.',
+            '**`.cumprod()`**: acumula el producto de `(1 + r_t)` para reconstruir la [[term:curva-de-capital|curva de capital]] (equity curve) a partir de retornos diarios o mensuales.',
             '**`.shift(1)`**: desplaza una serie una fila hacia adelante en el tiempo. **Es la regla de oro anti-futuro**: garantiza que una señal conocida al cierre de `t` recién se aplique al retorno del día `t + 1`.',
           ],
         },
@@ -298,16 +315,17 @@ print(df.round(4))`,
   quiz: [
     {
       id: 'm0-q1',
-      prompt: '¿Qué describe con mayor exactitud a un ETF como `SPY`?',
+      prompt:
+        'Un portafolio de $10,000 gana +30% el primer año y pierde -30% el segundo año. ¿Cuál es el saldo final real y qué fenómeno explica por qué no vuelve a $10,000?',
       options: [
-        'Un préstamo directo que haces a una sola empresa tecnológica a cambio de un cupón fijo.',
-        'Una canasta diversificada de múltiples activos (en este caso, las 500 empresas del S&P 500) que se compra y vende bajo un único ticker en bolsa.',
-        'Un contrato privado con tu broker que garantiza ganancias sin volatilidad.',
-        'Un script automático que compra y vende acciones por minuto sin intervención del mercado.',
+        '$10,000 exactos, porque +30% y -30% tienen promedio aritmético 0% y siempre se cancelan.',
+        '$9,100 (-9% neto), debido al volatility drag causado por la asimetría porcentual entre subidas y bajadas.',
+        '$9,700 (-3% neto), descontando únicamente el expense ratio aproximado de un ETF.',
+        '$10,900 (+9% neto), porque el interés compuesto amplifica el primer año positivo.',
       ],
       correctIndex: 1,
       explanation:
-        'Un ETF agrupa una canasta de activos (acciones, bonos u oro) bajo un único ticker cotizado en bolsa, ofreciendo diversificación inmediata y alta liquidez.',
+        'Tras ganar +30%, el capital sube a $13,000. El -30% del segundo año se aplica sobre $13,000 (-$3,900), dejando $9,100: una pérdida neta de -9%. Esa brecha entre el promedio simple (0%) y el resultado compuesto real es el arrastre por volatilidad.',
     },
     {
       id: 'm0-q2',
@@ -326,16 +344,16 @@ print(df.round(4))`,
     {
       id: 'm0-q3',
       prompt:
-        'En pandas, si calculas una señal de compra usando el precio `Close` de la fila `t`, ¿por qué debes aplicar `.shift(1)` antes de multiplicar por la serie de retornos diarios?',
+        'Un compañero te envía este fragmento de pandas para probar una estrategia diaria: `ret = df["SPY"].pct_change(); sig = (df["SPY"] > df["SPY"].rolling(50).mean()).astype(int); strat_ret = sig * ret`. ¿Qué bug grave contiene?',
       options: [
-        'Para eliminar valores `NaN` al final del DataFrame y acelerar la ejecución.',
-        'Porque `pct_change()` devuelve los retornos ordenados en sentido inverso.',
-        'Para asegurar que la posición basada en el cierre de `t` solo capture el retorno del período siguiente `t+1`, evitando look-ahead bias.',
-        'Para convertir automáticamente los retornos simples en logarítmicos.',
+        'Falta convertir `SPY` a retornos logarítmicos antes de usar `rolling(50)`.',
+        'Falta `.shift(1)` en `sig` antes de multiplicarla por `ret`, por lo que usa el cierre de hoy para decidir la ganancia del mismo día.',
+        'Falta aplicar `.bfill()` a `ret` para evitar perder los primeros 50 días.',
+        'En pandas no se pueden multiplicar columnas de tipo `int` y `float`.',
       ],
-      correctIndex: 2,
+      correctIndex: 1,
       explanation:
-        'Omitir `.shift(1)` equivale a viajar en el tiempo y operar con un precio de cierre que aún no existía al inicio de la sesión `t`.',
+        'La señal `sig` se calcula con el precio de cierre del día `t`, que recién se conoce al terminar la sesión. Al multiplicarla directamente por `ret` del día `t` sin `.shift(1)`, el script comete look-ahead bias.',
     },
   ],
   sources: [

@@ -99,9 +99,29 @@ describe('curriculum integrity', () => {
     expect(MODULES.map((m) => m.id)).toEqual(['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
   });
 
-  it('provides at least 38 unique glossary entries', () => {
-    expect(GLOSSARY.length).toBeGreaterThanOrEqual(38);
+  it('provides at least 58 unique glossary entries including all 13 locked new IDs', () => {
+    expect(GLOSSARY.length).toBeGreaterThanOrEqual(58);
     expect(Object.keys(GLOSSARY_MAP).length).toBe(GLOSSARY.length);
+
+    const lockedNewIds = [
+      'indice',
+      'renta-variable-fija',
+      'duracion',
+      'libro-de-ordenes',
+      'curva-de-capital',
+      'creador-de-mercado',
+      'fecha-ex-dividendo',
+      'estacionariedad',
+      'tasa-libre-de-riesgo',
+      'colas-pesadas',
+      'buy-and-hold',
+      'venta-en-corto',
+      'apalancamiento',
+    ];
+
+    for (const id of lockedNewIds) {
+      expect(GLOSSARY_MAP[id], `Missing locked glossary ID: ${id}`).toBeDefined();
+    }
   });
 
   it('resolves every [[term:id]] token in all modules to a valid glossary entry', () => {
@@ -255,5 +275,19 @@ describe('curriculum integrity', () => {
     expect(content).toContain('APCA_API_KEY_ID');
     expect(content).toContain('APCA_API_SECRET_KEY');
     expect(content).toContain('google.colab');
+  });
+
+  it('includes all 3 real historical CSV snapshots in notebooks/data', async () => {
+    const { fs, path, cwd } = await loadNodeModules();
+    const csvFiles = [
+      'etf_daily_adjusted_2005_2025.csv',
+      'etf_close_vs_adj_2005_2025.csv',
+      'fred_dtb3_dgs20_2005_2025.csv',
+    ];
+
+    for (const csvFile of csvFiles) {
+      const fullPath = path.resolve(cwd, 'notebooks', 'data', csvFile);
+      expect(fs.existsSync(fullPath), `Missing dataset snapshot: ${csvFile}`).toBe(true);
+    }
   });
 });

@@ -157,16 +157,17 @@ def evaluar_cruce_sma(precios: pd.Series, ventana: int = 200, costo_bps: float =
   quiz: [
     {
       id: 'm3-q1',
-      prompt: '¿Qué es el look-ahead bias en un backtest de series temporales?',
+      prompt:
+        '¿Cuál de las siguientes expresiones de `pandas` aplicadas sobre todo el historial 2005–2025 introduce look-ahead bias sutil en un backtest?',
       options: [
-        'Probar la estrategia únicamente en los últimos 3 años de datos.',
-        'Utilizar accidentalmente información futura que no estaba disponible al momento de decidir la operación (por ejemplo, omitir `.shift(1)`).',
-        'Pagar demasiadas comisiones por operar todos los días.',
-        'Elegir un ETF con expense ratio alto.',
+        '`sma = precios.rolling(200).mean()` seguido de `.shift(1)` en la señal.',
+        '`z = (ret - ret.mean()) / ret.std()` calculando la media y desviación con toda la columna completa antes de simular.',
+        '`vol = ret.rolling(60).std(ddof=1).shift(1)`',
+        '`mom = precios.pct_change(126).shift(1)`',
       ],
       correctIndex: 1,
       explanation:
-        'El look-ahead bias contamina la simulación con información futura, generando resultados históricamente excelentes pero imposibles de replicar en tiempo real.',
+        'Calcular `ret.mean()` y `ret.std()` sobre la serie completa usa información de precios futuros (hasta 2025) para normalizar un día de 2006. Para evitar look-ahead bias debes usar ventanas móviles (`.rolling()`) o expansivas (`.expanding()`) desplazadas con `.shift(1)`.',
     },
     {
       id: 'm3-q2',
@@ -183,16 +184,17 @@ def evaluar_cruce_sma(precios: pd.Series, ventana: int = 200, costo_bps: float =
     },
     {
       id: 'm3-q3',
-      prompt: '¿Cuál es la mejor defensa práctica contra el overfitting al elegir el período de una media móvil o momentum?',
+      prompt:
+        'Al revisar una grilla de ventanas para el filtro de tendencia, ves que `SMA(173)` logra un Sharpe histórico de 1.38 mientras sus vecinas `SMA(170)` y `SMA(176)` caen a 0.62; en cambio, todo el rango `SMA(160..220)` (salvo ese pico) se mantiene cerca de 0.85–0.92. ¿Qué decisión es más rigurosa?',
       options: [
-        'Ejecutar un grid search de 5,000 combinaciones y quedarse con la que tuvo el mayor Sharpe exacto.',
-        'Añadir 10 indicadores extra hasta eliminar todas las pérdidas históricas.',
-        'Priorizar reglas simples con respaldo teórico y verificar que funcionen de manera estable en un vecindario amplio de parámetros (meseta de robustez).',
-        'Usar datos sin ajustar por dividendos.',
+        'Elegir `SMA(173)` porque tuvo el Sharpe máximo absoluto en la muestra.',
+        'Elegir una ventana redonda dentro de la meseta estable (como `SMA(200)`), porque el pico aislado de `SMA(173)` probablemente refleja ruido sobreajustado.',
+        'Promediar `SMA(173)` con otros 10 indicadores hasta superar Sharpe 2.0.',
+        'Eliminar `.shift(1)` para confirmar si `SMA(173)` mejora aún más.',
       ],
-      correctIndex: 2,
+      correctIndex: 1,
       explanation:
-        'La robustez se demuestra cuando pequeños cambios razonables en los parámetros producen resultados consistentes, no cuando un único valor aislado bate récords.',
+        'Un parámetro que solo funciona en un valor exacto y se derrumba al moverlo unos pocos días es un síntoma clásico de overfitting. Una meseta estable (como `SMA(200)` dentro de `160..220`) ofrece mayor probabilidad de sobrevivir fuera de muestra.',
     },
   ],
   sources: [

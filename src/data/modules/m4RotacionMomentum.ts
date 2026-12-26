@@ -13,7 +13,7 @@ export const m4RotacionMomentum: CourseModule = {
     'Entender la evidencia empírica y conductual detrás del momentum (Jegadeesh & Titman, Antonacci y Faber).',
     'Combinar momentum relativo, momentum absoluto frente a `SHY` y filtro de tendencia `SMA 200` (o proxy mensual de 10 meses).',
     'Dimensionar posiciones con volatilidad inversa para equilibrar la contribución al riesgo de cada ETF.',
-    'Implementar el backtest mensual completo con `.shift(1)` estricto y compararlo frente a Buy & Hold `SPY`.',
+    'Implementar el backtest mensual completo con `.shift(1)` estricto y compararlo frente a Buy & Hold `SPY` en la ventana real `2005–2025` (evaluación `2006–2025`).',
   ],
   sections: [
     {
@@ -23,7 +23,13 @@ export const m4RotacionMomentum: CourseModule = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'El [[term:momentum]] es una de las anomalías empíricas más documentadas en finanzas modernas (Jegadeesh y Titman, 1993). Consiste en que los activos con mayor fortaleza relativa en los últimos **3 a 12 meses** suelen mantener inercia en el corto y mediano plazo.',
+          text: 'El [[term:momentum]] es una de las anomalías empíricas más documentadas en finanzas modernas (Jegadeesh y Titman, 1993). Consiste en que los activos con mayor fortaleza relativa en los últimos **3 a 12 meses** suelen mantener inercia en el corto y mediano plazo. Nuestra estrategia opera exclusivamente en largo (sin [[term:venta-en-corto|venta en corto]] ni [[term:apalancamiento|apalancamiento]]).',
+        },
+        {
+          type: 'callout',
+          variant: 'note',
+          title: 'Convención académica 12-1 en acciones frente a 6m–12m en ETFs',
+          text: 'En acciones individuales, Jegadeesh y Titman (y la biblioteca de factores de Kenneth French, incluida como contexto opcional en `04_rotacion_momentum.ipynb`) usan la convención `12-1` (retornos de los últimos 12 meses excluyendo el mes más reciente) para evitar reversiones de corto plazo. En ETFs amplios de clases de activos, donde esa reversión mensual es mucho menor, las ventanas simples de `6m` o `12m` mantienen reglas más directas y menor rotación.',
         },
         {
           type: 'bullets',
@@ -192,7 +198,34 @@ def backtest_dual_momentum(
           type: 'callout',
           variant: 'warning',
           title: 'Por qué esta estrategia NO supera a Buy & Hold SPY todos los años',
-          text: 'En mercados alcistas rápidos e ininterrumpidos (como 2013 o 2019), mantener parte del capital en `TLT`, `GLD` o `SHY` puede quedar rezagado frente a `SPY` puro. Su objetivo no es maximizar el retorno bruto en euforias, sino **proteger el capital en mercados bajistas severos** y mejorar el Sharpe y el drawdown.',
+          text: 'En mercados alcistas rápidos e ininterrumpidos (como 2017 o 2019), mantener parte del capital en `TLT`, `GLD` o `SHY` puede quedar rezagado frente a [[term:buy-and-hold|Buy & Hold]] `SPY` puro. Su objetivo no es maximizar el retorno bruto en euforias, sino **proteger el capital en mercados bajistas severos** y mejorar el Sharpe y el drawdown.',
+        },
+        {
+          type: 'table',
+          caption: 'Síntesis de comportamiento por régimen en la ventana real 2005–2025 (evaluación 2006–2025; primer año usado como calentamiento de SMA 200 y lookback)',
+          headers: ['Régimen histórico', 'Qué ocurrió en el mercado', 'Comportamiento esperado del Dual Momentum'],
+          rows: [
+            [
+              '**2008 GFC**',
+              'Crisis financiera global (`SPY` cayó -55.19% pico a valle entre 2007-10 y 2009-06).',
+              'Los filtros de momentum absoluto y `SMA 200` desplazan el capital hacia `TLT`, `GLD` y `SHY`, conteniendo gran parte de la caída.',
+            ],
+            [
+              '**2020 COVID**',
+              'Choque súbito en febrero–marzo seguido de rebote histórico en V.',
+              'El cierre mensual reduce exposición en marzo pero puede entrar tarde al rebote rápido: ejemplo real de latencia del rebalanceo mensual.',
+            ],
+            [
+              '**2022 Tasas/Inflación**',
+              'Acciones y bonos largos cayeron simultáneamente (`TLT` cayó -34.93% en el año).',
+              'Al fallar tanto `SPY`/`QQQ` como `TLT`, el refugio en `SHY` evita la pérdida sincronizada del portafolio tradicional 60/40.',
+            ],
+            [
+              '**2017 / 2019 Alcista**',
+              'Tendencias alcistas suaves y sostenidas lideradas por `SPY` y `QQQ`.',
+              'Se mantiene invertido en renta variable, aunque puede quedar ligeramente atrás de [[term:buy-and-hold|Buy & Hold]] `SPY` si comparte un slot con otro ETF.',
+            ],
+          ],
         },
       ],
     },
@@ -207,16 +240,17 @@ def backtest_dual_momentum(
   quiz: [
     {
       id: 'm4-q1',
-      prompt: 'En el marco de Dual Momentum, ¿cuál es el propósito específico del filtro de momentum absoluto frente a `SHY`?',
+      prompt:
+        'Al cierre de un mes en 2022 obtienes estos retornos de momentum 6m: `SPY` -14.2%, `QQQ` -21.5%, `EFA` -12.8%, `TLT` -18.4%, `GLD` -5.1% y `SHY` -1.4%. Con la regla `Top 2 → filtro → SHY`, ¿cómo queda asignado el portafolio para el mes siguiente?',
       options: [
-        'Ordenar las acciones estadounidenses por capitalización de mercado.',
-        'Evitar invertir en el "menos malo" de los activos riesgosos cuando todos están en tendencia negativa frente a bonos de corto plazo.',
-        'Aumentar el turnover mensual para capturar más dividendos.',
-        'Eliminar completamente el riesgo cambiario de `EFA`.',
+        '50% `GLD` y 50% `EFA`, porque son los dos mejores del ranking relativo.',
+        '100% `SHY`, porque ningún ETF del universo riesgoso supera el momentum absoluto de `SHY` (-1.4%).',
+        '50% `SHY` y 50% `GLD`, porque `GLD` cayó menos que las acciones.',
+        '100% `SPY`, para promediar a la baja en el benchmark.',
       ],
       correctIndex: 1,
       explanation:
-        'El momentum relativo por sí solo siempre elegiría un activo riesgoso, incluso si todos caen -25%. El momentum absoluto redirige el capital a `SHY` en esos escenarios.',
+        'Los dos candidatos relativos (`GLD` -5.1% y `EFA` -12.8%) son peores que `SHY` (-1.4%). Al fallar el filtro de momentum absoluto en ambos slots, el 100% del capital se resguarda en `SHY`.',
     },
     {
       id: 'm4-q2',
@@ -233,16 +267,17 @@ def backtest_dual_momentum(
     },
     {
       id: 'm4-q3',
-      prompt: '¿Qué ocurre en la implementación cuando un activo está en el Top 2 de momentum pero cotiza por debajo de su `SMA 200`?',
+      prompt:
+        'Al cierre de un mes, el ranking de momentum 6m es: #1 `SPY` (+11%, sobre `SMA 200`, supera a `SHY`), #2 `QQQ` (+8%, supera a `SHY` pero está **por debajo** de su `SMA 200`), y #3 `GLD` (+6%, sobre `SMA 200`, supera a `SHY`). Bajo nuestra regla unificada (`Top 2 → filtro → SHY`), ¿qué asigna el modelo?',
       options: [
-        'Se compra de todas formas con apalancamiento 2x.',
-        'Ese slot se mantiene defensivo en `SHY` hasta que recupere la tendencia alcista.',
-        'Se elimina ese ETF para siempre de la base de datos.',
-        'Se desactiva `.shift(1)` para entrar más rápido.',
+        '50% `SPY` y 50% `GLD`, promoviendo al #3 para no dejar efectivo sin invertir.',
+        '100% `SPY`, concentrando todo el riesgo en el único ganador del Top 2.',
+        '50% `SPY` y 50% `SHY`: el slot del #2 rechazado pasa a `SHY` y nunca se promueve al #3.',
+        '33.3% en `SPY`, `QQQ` y `GLD` por partes iguales.',
       ],
-      correctIndex: 1,
+      correctIndex: 2,
       explanation:
-        'El filtro de tendencia actúa como disyuntor defensivo: si el candidato falla la condición `Precio > SMA 200`, su asignación se preserva en `SHY`.',
+        'Cada slot del Top 2 (`peso_slot = 1 / 2 = 50%`) se evalúa de forma independiente: `SPY` pasa ambos filtros y conserva su 50%, mientras `QQQ` falla `SMA 200` y su 50% pasa directamente a `SHY`. Nunca se promueve un tercero del ranking.',
     },
   ],
   sources: [
