@@ -134,6 +134,13 @@ MISTAKES = [
     ("00", "missing shift", ".shift(1)", ""),
     ("00", "double shift", ".shift(1)", ".shift(2)"),
     ("03", "missing shift", ".shift(1)", ""),
+    ("03", "return without shift", "posicion_valida * r", "senal_cierre * r"),
+    ("03", "inverted sign", "z < -umbral", "z > umbral"),
+    ("03", "global z-score", "p.rolling(ventana).mean()", "p.mean()"),
+    ("05", "sends on any error", "if not es_no_encontrada(exc):", "if False:"),
+    ("05", "skips on any error", "                raise\n", "                continue\n"),
+    ("05", "side ignored", '"side": o["lado"]', '"side": "buy"'),
+    ("05", "quantity ignored", '"qty": o["qty"]', '"qty": 1.0'),
     ("04", "missing shift", "pesos_senal.shift(1).fillna(0.0)", "pesos_senal"),
     ("04", "costs ignored", "- leg_turnover * (costo_bps / 10_000.0)", ""),
     ("04", "one-way turnover charged", "- leg_turnover * (", "- 0.5 * leg_turnover * ("),
@@ -153,6 +160,17 @@ def test_typical_mistake_fails(number, mistake, right, wrong):
 def test_m4_rejects_official_rule_copied():
     with pytest.raises(AssertionError):
         check_challenge("04", OFFICIAL_RULE)
+
+
+ALL_ZEROS = """
+def estrategia_zscore_causal(p, ventana=60, umbral=1.0):
+    return pd.DataFrame({"posicion_valida": 0.0, "ret_estrategia": 0.0}, index=p.index)
+"""
+
+
+def test_m3_rejects_constant_zeros():
+    with pytest.raises(AssertionError):
+        check_challenge("03", ALL_ZEROS)
 
 
 @pytest.mark.parametrize("live", [False, True], ids=["csv", "live"])
