@@ -29,4 +29,6 @@ venv/
 # OS / Editor
 .DS_Store
 Thumbs.db
-atl
+
+# Local agent registry
+.atl/

@@ -35,7 +35,7 @@ Los cuadernos priorizan datos reales y cuentan con respaldo local versionado en 
 | Tasas del Tesoro (FRED) | [`notebooks/data/fred_dtb3_dgs20_2005_2025.csv`](notebooks/data/fred_dtb3_dgs20_2005_2025.csv) | `2005-01-03` – `2025-12-31` (`5,253` filas) | Series abiertas de la Fed de St. Louis: `DTB3` (T-Bill 3 meses) y `DGS20` (Tesoro 20 años) |
 | Factor Momentum (Kenneth French) | [Kenneth French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | `1927+` (histórico mensual) | Evidencia académica de largo plazo sobre el factor *momentum* fuera del periodo ETF |
 
-> **Respaldo Tier 3 (GitHub Raw) en Google Colab:** los cuadernos intentan primero descargar datos en vivo (`yfinance` / FRED), luego buscan `notebooks/data/` en el disco local y, como tercer nivel, recurren a `raw.githubusercontent.com`. Ese respaldo Tier 3 **requiere un repositorio público** y se configura con:
+> **Respaldo Tier 3 (GitHub Raw) en Google Colab:** los cuadernos intentan primero descargar datos en vivo (`yfinance` / FRED), luego buscan `notebooks/data/` en el disco local y, como tercer nivel, recurren a `raw.githubusercontent.com`. Ese respaldo Tier 3 usa por defecto `Gimms11/trading_course` y **requiere un repositorio público**. Si trabajas con tu propia copia, configúrala con:
 >
 > ```python
 > import os

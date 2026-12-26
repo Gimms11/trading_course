@@ -193,3 +193,9 @@ def test_backtest_covers_exactly_240_months(number, variable, live):
 def test_m5_live_signal_is_not_pinned_to_history():
     """Only the historical window is fixed; the trading signal must keep using fresh prices."""
     assert run_notebook("05", live=True)["periodo_actual"].startswith("2026-")
+
+
+@pytest.mark.parametrize("number", ["01", "02", "03", "04", "05"])
+def test_csv_fallback_points_to_the_published_repository(number):
+    url = run_notebook(number)["_url_github_raw"]("x.csv")
+    assert url == "https://raw.githubusercontent.com/Gimms11/trading_course/main/notebooks/data/x.csv"
