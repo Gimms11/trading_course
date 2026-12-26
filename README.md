@@ -84,6 +84,7 @@ El flujo `.github/workflows/deploy-pages.yml` publica la web automáticamente en
 1. Sube este proyecto a un repositorio de GitHub (público o privado; abrir los `.ipynb` desde repos privados en Colab solo requiere sesión iniciada en GitHub, pero el respaldo CSV Tier 3 por `raw.githubusercontent.com` requiere repo **público** —en repos privados, sube o clona `notebooks/data/` en Colab).
 2. En el repositorio, ve a **Settings → Pages → Build and deployment** y elige **Source: GitHub Actions**.
 3. Al hacer push a `main`, el workflow ejecuta `typecheck`, `test`, `build` y despliega la app. Los botones **Abrir en Colab** quedarán apuntando automáticamente a `https://colab.research.google.com/github/<tu-usuario>/<tu-repo>/blob/main/notebooks/...`.
+4. Si publicas tu propia copia, cambia las direcciones `og:url` y `og:image` de `index.html` por las de tu sitio: definen la vista previa al compartir el enlace.
 
 ## Seguridad y descargo educativo
 
